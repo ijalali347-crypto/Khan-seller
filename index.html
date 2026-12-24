@@ -384,7 +384,7 @@ window.buyerLogout=async()=>{const cur=JSON.parse(localStorage.getItem("khanBuye
 /* Product + reviews */
 let reviewStars=5;
 window.openProduct=id=>{const p=products.find(x=>x.id===id);if(!p)return;reviewStars=5;const r=reviews[id]||[];
- openSheet(esc(p.name),`<div class="ph" style="border-radius:16px">${p.photo?`<img src="${p.photo}" alt="">`:p.emoji||"🛍️"}</div><h3 style="margin:12px 0 4px">${esc(p.name)}</h3><div class="shop">${esc(p.shop)} • ${esc(p.city||"KPK")}</div><div class="stars" style="font-size:16px">${starText(id)}</div><div class="pricerow"><span class="price" style="font-size:22px">${rs(p.price)}</span><span class="badge">🚚 ${T[lang].tomorrow}</span></div><div style="height:10px"></div><button class="btn" onclick="addCart('${p.id}')">${canOrder()?T[lang].add+" • "+rs(p.price):"🚧 "+T[lang].comingSoon+" — "+T[lang].orderBlocked}</button>
+ openSheet(esc(p.name),`<div class="ph" style="border-radius:16px">${p.photo?`<img src="${p.photo}" alt="">`:p.emoji||"🛍️"}</div><h3 style="margin:12px 0 4px">${esc(p.name)}</h3><div class="shop">${esc(p.shop)} • ${esc(p.city||"KPK")}</div><div class="stars" style="font-size:16px">${starText(id)}</div><div class="pricerow"><span class="price" style="font-size:22px">${rs(p.price)}</span><span class="badge">🚚 ${T[lang].tomorrow}</span></div><div style="height:10px"></div><button class="btn" onclick="addCart('${p.id}')">${canOrder()?T[lang].add+" • "+rs(p.price):"🚧 "+T[lang].comingSoon+" — "+T[lang].orderBlocked}</button><div style="height:8px"></div><button class="btn alt" onclick="KhanChat.openShop('${esc(p.shop).replace(/'/g,"")}','${esc(p.name).replace(/'/g,"")}','${p.id}')">💬 Chat with shop / دکان سے چیٹ</button><div style="height:8px"></div><button class="btn alt" onclick="KhanChat.openSupport()">🚩 Report / Contact KHAN Support</button>
  <h3 style="margin:20px 0 4px">⭐ ${T[lang].reviews} (${r.length})</h3><div>${r.length?r.map(x=>`<div class="review"><span class="stars">${"★".repeat(x.stars)}${"☆".repeat(5-x.stars)}</span> <b>${esc(x.name)}</b><br>${esc(x.text)}</div>`).join(""):`<p class="muted">${T[lang].noReviews}</p>`}</div>
  <h3 style="margin:18px 0 4px">${T[lang].writeReview}</h3><div id="starPick">${[1,2,3,4,5].map(n=>`<button class="starbtn ${n<=5?"on":""}" onclick="pickStars(${n})">★</button>`).join("")}</div>
  <label>${T[lang].name}</label><input id="revName"><label>${T[lang].writeReview}</label><textarea id="revText" rows="3" placeholder="${T[lang].yourReview}"></textarea><div style="height:10px"></div><button class="btn" onclick="submitReview('${p.id}')">${T[lang].submitReview}</button>`)};
@@ -675,4 +675,4 @@ $("installBtn").onclick=async()=>{
 updateInstallBar();
 applyLang();initLocation();commUpdate();rememberedLogin();handleRecovery();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js?v=1").catch(()=>{});
-</script></body></html>
+</script><script src="chat.js?v=v3"></script></body></html>
