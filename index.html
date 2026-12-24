@@ -148,7 +148,7 @@ body.seller .wrap{padding-bottom:28px}
 <div class="panel"><h3 data-i="pastOrders">Past Orders</h3><div id="shopPast" class="muted"></div></div>
 
 </div></section>
-<p class="muted" style="text-align:center">KHAN Seller v2 • Shopping Store KPK • <span id="netState"></span></p>
+<p class="muted" style="text-align:center">KHAN Seller v4 • Shopping Store KPK • <span id="netState"></span></p>
 </div>
 
 <nav><button class="on" id="navHome">🏠<br><span data-i="home">Home</span></button><button id="navCats">▦<br><span data-i="categories">Categories</span></button><button id="navCart" aria-label="Cart">🛍️<span class="n" id="cartN">0</span><small data-i="cart">Cart</small></button><button id="navOrders">📦<br><span data-i="orders">Orders</span></button><button id="navProfile">👤<br><span data-i="profile">Profile</span></button></nav>
@@ -408,16 +408,17 @@ window.openOwnerLogin=(mode)=>{if(!IS_SELLER){location.href="./";return}mode=aut
 <label>${T[lang].email}</label><input id="oEmail" type="email" inputmode="email" autocomplete="username" value="${val("email","oEmail")}" placeholder="shop@example.com">
 <label>${T[lang].password} (${T[lang].passHint})</label><input id="oPass" type="password" autocomplete="new-password" minlength="6" placeholder="••••••">
 <label>${T[lang].shopArea}</label><input id="oArea" value="${val("area","oArea")}" placeholder="Kohat area — Main Bazaar / KDA"><label>${T[lang].shopCity}</label><select id="oCity">${LOC_CITIES.map(c=>`<option value="${c}" ${c===(b.city||"Kohat")?"selected":""}>${c}${c==="Kohat"?" ✅":" — Coming Soon"}</option>`).join("")}</select><label>${T[lang].storesize}</label><select id="oSize"><option value="small" ${b.size==="big"?"":"selected"}>${T[lang].smallstore}</option><option value="big" ${b.size==="big"?"selected":""}>${T[lang].bigstore}</option></select>
-<div style="height:12px"></div><button class="btn" id="oAuthBtn" onclick="ownerLogin('create')">${T[lang].createBtn}</button>`)};
+<label style="display:flex;gap:10px;align-items:flex-start;background:#eef7f0;border:1px solid #bfe3cc;border-radius:12px;padding:12px;margin-top:14px;cursor:pointer"><input type="checkbox" id="oTerms" style="width:22px;height:22px;flex:none;margin-top:2px"><span>${lang==="ur"?"میں <a href=\"terms.html\" target=\"_blank\" onclick=\"event.stopPropagation()\">شرائط و ضوابط</a> پڑھ کر منظور کرتا ہوں — صرف قانونی سامان بیچوں گا، غیر قانونی سامان پر اکاؤنٹ بند اور قانونی کارروائی ہو سکتی ہے۔":"I have read and agree to the <a href=\"terms.html\" target=\"_blank\" onclick=\"event.stopPropagation()\">Terms &amp; Conditions</a> — legal products only; illegal products mean account closure and legal action."}</span></label><div style="height:12px"></div><button class="btn" id="oAuthBtn" onclick="ownerLogin('create')">${T[lang].createBtn}</button>`)};
 window.ownerLogin=async(mode)=>{mode=mode==="create"?"create":"login";const email=$("oEmail").value.trim(),pass=$("oPass").value;
  const rem=rememberedProfile("seller")||{};let shop=($("oShop")?.value||"").trim(),owner=($("oName")?.value||"").trim(),phone=($("oPhone")?.value||"").trim();
  const size=$("oSize")?.value||rem.size||"small",city=$("oCity")?.value||rem.city||"Kohat",area=($("oArea")?.value||"").trim()||rem.area||"";
  if(mode==="create"&&(!shop||!owner||!phone||!email))return toast(T[lang].fillLogin);
+ if(mode==="create"&&!($("oTerms")&&$("oTerms").checked)){showAuthErr(lang==="ur"?"⚠️ پہلے شرائط و ضوابط پڑھ کر منظور کریں (ٹک لگائیں)":"⚠️ Please read and agree to the Terms & Conditions first (tick the box)");if($("oTerms"))$("oTerms").scrollIntoView({block:"center"});return}
  if(!email||!pass){showAuthErr(T[lang].fillEmailPass);return}
  if(pass.length<6){showAuthErr(T[lang].pass6);$("oPass").focus();return}
  const btn=$("oAuthBtn");if(btn){btn.disabled=true;btn.textContent=T[lang].checking}
  let j=null,netErr=false;
- try{j=mode==="login"?await supaLogin(email,pass):await supaSignup(email,pass,{role:"shop_owner",shop,owner,phone,store_size:size})}catch(e){netErr=true}
+ try{j=mode==="login"?await supaLogin(email,pass):await supaSignup(email,pass,{role:"shop_owner",shop,owner,phone,store_size:size,terms_accepted:true,terms_version:"2026-12-24"})}catch(e){netErr=true}
  if(btn){btn.disabled=false;btn.textContent=mode==="login"?T[lang].loginSame:T[lang].createBtn}
  if(netErr){if(mode==="login"&&rem.email&&rem.email.toLowerCase()===email.toLowerCase()&&rem.shop){finishOwnerLogin({shop:rem.shop,owner:rem.owner||"",phone:rem.phone||"",email,size:rem.size||size,city:rem.city||city,area:rem.area||area},false,T[lang].offlineLogin);return}showAuthErr(T[lang].noNet);return}
  if(j&&j.access_token){const meta=(j.user&&j.user.user_metadata)||{};shop=shop||rem.shop||meta.shop||email.split("@")[0];owner=owner||rem.owner||meta.owner||meta.name||"";phone=phone||rem.phone||meta.phone||"";
@@ -675,4 +676,4 @@ $("installBtn").onclick=async()=>{
 updateInstallBar();
 applyLang();initLocation();commUpdate();rememberedLogin();handleRecovery();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js?v=1").catch(()=>{});
-</script><script src="chat.js?v=v3"></script></body></html>
+</script><script src="chat.js?v=v4"></script></body></html>
