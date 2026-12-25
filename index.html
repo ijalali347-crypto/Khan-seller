@@ -183,7 +183,7 @@ body.seller #installBar{background:linear-gradient(120deg,#067a6d,#0bb39b);borde
 <div class="stats"><div class="stat"><b id="stProducts">0</b><span id="stProductsLabel" data-i="products">Products</span></div><div class="stat sales"><b id="stSales">Rs 0</b><span data-i="totalSales">Total Sales</span></div><div class="stat"><b id="stOrders">0</b><span data-i="currentOrders">Current Orders</span></div><div class="stat"><b id="stScheduled">0</b><span data-i="scheduledOrders">Scheduled Orders</span></div></div>
 <div class="panel" id="sellerMySec"><h3 id="mySecTitle" data-i="myproducts">My Products</h3><button class="btn" id="uploadPhotosBtn" onclick="repairPhotos(true)">📸 <span data-i="uploadPhotos">Upload photos to server</span></button><p class="muted" id="photoRepairStatus"></p><div id="myProducts"></div></div>
 <div class="panel" id="sellerAddSec"><h3 id="addSecTitle" data-i="addproduct">Add Product</h3>
-<label>Barcode / بار کوڈ (optional)</label><div class="row"><input id="pBarcode" inputmode="numeric" autocomplete="off" placeholder="Scan or type barcode — e.g. 8964001234567"><button class="btn alt" type="button" id="scanBtn" onclick="startBarcodeScan()" style="flex:0 0 auto">📷 Scan</button></div><div id="barcodeBox" class="catalog"></div><div id="scanWrap" style="display:none;margin:8px 0"><video id="scanVideo" playsinline muted style="width:100%;border-radius:16px;background:#000"></video><button class="btn alt" type="button" onclick="stopBarcodeScan()">✕ Close camera / کیمرہ بند کریں</button></div>
+<label>Barcode / بار کوڈ (optional) — photo mein barcode ho to khud scan ho jayega 📷</label><div class="row"><input id="pBarcode" inputmode="numeric" autocomplete="off" placeholder="Scan or type barcode — e.g. 8964001234567"><button class="btn alt" type="button" id="scanBtn" onclick="startBarcodeScan()" style="flex:0 0 auto">📷 Scan</button></div><div id="barcodeBox" class="catalog"></div><div id="scanWrap" style="display:none;margin:8px 0"><video id="scanVideo" playsinline muted style="width:100%;border-radius:16px;background:#000"></video><button class="btn alt" type="button" onclick="stopBarcodeScan()">✕ Close camera / کیمرہ بند کریں</button></div>
 <label data-i="pname">Product name</label><input id="pName" placeholder="Men Running Shoes" autocomplete="off"><div id="catalogBox" class="catalog"></div>
 <div class="row"><div><label data-i="price">Price (Rs)</label><input id="pPrice" type="number" inputmode="numeric" placeholder="3500"></div>
 <div><label data-i="stock">Stock</label><input id="pStock" type="number" inputmode="numeric" value="10"></div></div>
@@ -199,7 +199,7 @@ body.seller #installBar{background:linear-gradient(120deg,#067a6d,#0bb39b);borde
 <div class="panel"><h3 data-i="pastOrders">Past Orders</h3><div id="shopPast" class="muted"></div></div>
 
 </div></section>
-<p class="muted" style="text-align:center">KHAN Seller Account v11 • Shopping Store KPK • <span id="netState"></span></p>
+<p class="muted" style="text-align:center">KHAN Seller Account v12 • Shopping Store KPK • <span id="netState"></span></p>
 </div>
 
 <nav><button class="on" id="navHome">🏠<br><span data-i="home">Home</span></button><button id="navCats">▦<br><span data-i="categories">Categories</span></button><button id="navCart" aria-label="Cart">🛍️<span class="n" id="cartN">0</span><small data-i="cart">Cart</small></button><button id="navOrders">📦<br><span data-i="orders">Orders</span></button><button id="navProfile">👤<br><span data-i="profile">Profile</span></button></nav>
@@ -567,14 +567,37 @@ window.useBarcodeProduct=silent=>{const g=window._barcodeFound;if(!g)return;
  $("pPrice").value=g.price;if($("pDesc"))$("pDesc").value=g.desc||"";if($("pType"))$("pType").value=g.shopType||(String(g.category||"").startsWith("Food")?"restaurant":"shop");
  setPhotoList(g.photos&&g.photos.length?g.photos:(g.photo?[g.photo]:[]));window._catalogKey=normName(g.name);commUpdate();
  if(!silent)toast("✅ "+g.name);else toast("✅ Barcode mil gaya — "+g.name)};
+
+/* Barcode in product photo: auto-detect when seller takes/uploads a picture */
+let _zxingPromise=null,_zxingReader=null;
+function loadZXing(){if(window.ZXing)return Promise.resolve(window.ZXing);if(_zxingPromise)return _zxingPromise;_zxingPromise=new Promise((res,rej)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js";s.onload=()=>res(window.ZXing);s.onerror=rej;document.head.appendChild(s)});return _zxingPromise}
+async function nativeDetect(src){if(!("BarcodeDetector" in window))return "";try{const det=new BarcodeDetector({formats:["ean_13","ean_8","upc_a","upc_e","code_128","code_39","itf","qr_code"]});const codes=await det.detect(src);return codes&&codes.length?normBarcode(codes[0].rawValue):""}catch(e){return ""}}
+async function detectBarcodeInFile(file){
+ let code="";
+ try{const bmp=await createImageBitmap(file);code=await nativeDetect(bmp);
+  if(!code){for(const rot of [90,270]){const c=document.createElement("canvas");c.width=bmp.height;c.height=bmp.width;const x=c.getContext("2d");x.translate(c.width/2,c.height/2);x.rotate(rot*Math.PI/180);x.drawImage(bmp,-bmp.width/2,-bmp.height/2);code=await nativeDetect(c);if(code)break}}
+  if(bmp.close)bmp.close();
+ }catch(e){}
+ if(!code){try{const ZX=await loadZXing();const url=URL.createObjectURL(file);try{const reader=new ZX.BrowserMultiFormatReader();const r=await reader.decodeFromImageUrl(url);code=normBarcode(r&&r.getText?r.getText():"")}finally{URL.revokeObjectURL(url)}}catch(e){}}
+ return code;
+}
+window.detectBarcodeFromPhotos=async files=>{
+ const box=$("barcodeBox");if(box)box.innerHTML='<p class="muted">🔎 Photo mein barcode check ho raha hai… / تصویر میں بار کوڈ دیکھ رہے ہیں…</p>';
+ for(const f of files){const code=await detectBarcodeInFile(f);
+  if(code){if($("pBarcode"))$("pBarcode").value=code;toast("🔖 Barcode photo se mil gaya: "+code);await lookupBarcode(code);return code}}
+ if(box&&!normBarcode($("pBarcode")?.value))box.innerHTML='<p class="muted">📷 Photo mein barcode nahi mila — barcode saaf nazar aaye to khud scan ho jayega, ya upar Scan / number type kar dein.</p>';
+ return "";
+};
 let _scanStream=null,_scanTimer=null;
-window.stopBarcodeScan=()=>{if(_scanTimer)clearInterval(_scanTimer);_scanTimer=null;if(_scanStream){_scanStream.getTracks().forEach(t=>t.stop());_scanStream=null}const w=$("scanWrap");if(w)w.style.display="none"};
+window.stopBarcodeScan=()=>{if(_zxingReader){try{_zxingReader.reset()}catch(e){}_zxingReader=null}if(_scanTimer)clearInterval(_scanTimer);_scanTimer=null;if(_scanStream){_scanStream.getTracks().forEach(t=>t.stop());_scanStream=null}const w=$("scanWrap");if(w)w.style.display="none"};
 window.startBarcodeScan=async()=>{
- if(!("BarcodeDetector" in window)){toast("📷 Is phone mein camera scan nahi — barcode number type kar dein");$("pBarcode").focus();return}
  try{_scanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}});
   const v=$("scanVideo");v.srcObject=_scanStream;$("scanWrap").style.display="block";await v.play();
-  const det=new BarcodeDetector({formats:["ean_13","ean_8","upc_a","upc_e","code_128","code_39","qr_code"]});
-  _scanTimer=setInterval(async()=>{try{const codes=await det.detect(v);if(codes&&codes.length){const code=normBarcode(codes[0].rawValue);stopBarcodeScan();$("pBarcode").value=code;lookupBarcode(code)}}catch(e){}},350);
+  const found=code=>{code=normBarcode(code);if(!code)return;stopBarcodeScan();$("pBarcode").value=code;lookupBarcode(code)};
+  if("BarcodeDetector" in window){const det=new BarcodeDetector({formats:["ean_13","ean_8","upc_a","upc_e","code_128","code_39","itf","qr_code"]});
+   _scanTimer=setInterval(async()=>{try{const codes=await det.detect(v);if(codes&&codes.length)found(codes[0].rawValue)}catch(e){}},350);return}
+  const ZX=await loadZXing();_zxingReader=new ZX.BrowserMultiFormatReader();
+  _zxingReader.decodeFromVideoElementContinuously(v,r=>{if(r)found(r.getText())});
  }catch(e){toast("📷 Camera permission dein, ya barcode type kar dein")}};
 document.addEventListener("DOMContentLoaded",()=>{const b=$("pBarcode");if(b){let t;b.addEventListener("input",()=>{clearTimeout(t);t=setTimeout(()=>lookupBarcode(b.value),500)});b.addEventListener("change",()=>lookupBarcode(b.value))}});
 
@@ -706,7 +729,7 @@ $("pCat").innerHTML=[...CATS,...FOOD_CATS].map(c=>`<option>${c}</option>`).join(
 function commUpdate(){const price=+$("pPrice").value||0,rate=APP_FEE_RATE;$("commVal").textContent=rate+"%";
  const comm=Math.round(price*rate/100);$("commBox").innerHTML=price?`🔒 <b>${T[lang].appFee}:</b> ${rs(price)} − ${rs(comm)} = <b>${T[lang].youReceive} ${rs(price-comm)}</b><br><span class="muted">Rs 50 / Rs 1,000 • Rs 100 / Rs 2,000 — ${T[lang].commnote}</span>`:`🔒 ${T[lang].appFee} — Rs 50 / Rs 1,000. ${T[lang].commnote}`}
 $("pPrice").oninput=commUpdate;let catTimer;$("pName").oninput=()=>{clearTimeout(catTimer);catTimer=setTimeout(renderCatalog,250)};
-$("pPhoto").onchange=async e=>{const files=[...(e.target.files||[])];if(!files.length)return;const room=5-photoList.length;if(room<=0){toast(T[lang].photoMax);e.target.value="";return}const picked=files.slice(0,room);const out=[];for(const f of picked){const d=await cropFile(f);if(d)out.push(d)}setPhotoList([...photoList,...out]);e.target.value="";toast("📸 "+photoList.length+"/5 ✅"+(files.length>room?" • "+T[lang].photoMax:""))};
+$("pPhoto").onchange=async e=>{const files=[...(e.target.files||[])];if(!files.length)return;const room=5-photoList.length;if(room<=0){toast(T[lang].photoMax);e.target.value="";return}const picked=files.slice(0,room);const out=[];for(const f of picked){const d=await cropFile(f);if(d)out.push(d)}setPhotoList([...photoList,...out]);e.target.value="";await detectBarcodeFromPhotos(picked);toast("📸 "+photoList.length+"/5 ✅"+(files.length>room?" • "+T[lang].photoMax:""))};
 let editingId="";
 window.editProduct=id=>{const p=products.find(x=>x.id===id);if(!p)return;editingId=id;$("pName").value=p.name;$("pPrice").value=p.price;$("pStock").value=p.stock||0;$("pCat").value=p.category;if($("pDesc"))$("pDesc").value=p.desc||"";if($("pType"))$("pType").value=isFood(p)?"restaurant":"shop";$("pShop").value=p.shop;if($("pBarcode"))$("pBarcode").value=p.barcode||"";$("addBtn").textContent=T[lang].updateProduct;setPhotoList(prodPhotos(p));commUpdate();$("pName").scrollIntoView({behavior:"smooth"});toast("✏️ "+p.name)};
 window.editPhotoOnly=id=>{editProduct(id);setTimeout(()=>{try{$("pPhoto").click()}catch(e){}},350)};
