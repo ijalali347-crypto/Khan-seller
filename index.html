@@ -199,7 +199,7 @@ body.seller #installBar{background:linear-gradient(120deg,#067a6d,#0bb39b);borde
 <div class="panel"><h3 data-i="pastOrders">Past Orders</h3><div id="shopPast" class="muted"></div></div>
 
 </div></section>
-<p class="muted" style="text-align:center">KHAN Seller Account v12 • Shopping Store KPK • <span id="netState"></span></p>
+<p class="muted" style="text-align:center">KHAN Seller Account v13 • Shopping Store KPK • <span id="netState"></span></p>
 </div>
 
 <nav><button class="on" id="navHome">🏠<br><span data-i="home">Home</span></button><button id="navCats">▦<br><span data-i="categories">Categories</span></button><button id="navCart" aria-label="Cart">🛍️<span class="n" id="cartN">0</span><small data-i="cart">Cart</small></button><button id="navOrders">📦<br><span data-i="orders">Orders</span></button><button id="navProfile">👤<br><span data-i="profile">Profile</span></button></nav>
@@ -853,11 +853,11 @@ setTimeout(refreshOrderStatuses,800);setInterval(refreshOrderStatuses,5000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshOrderStatuses()});
 /* v11 install button: show on mobile when not installed, hide once installed */
 let deferredInstall=null;
-function isStandalone(){try{return window.matchMedia("(display-mode: standalone)").matches||window.matchMedia("(display-mode: fullscreen)").matches||navigator.standalone===true||document.referrer.startsWith("android-app://")}catch(e){return false}}
+function isStandalone(){try{return window.matchMedia("(display-mode: standalone)").matches||window.matchMedia("(display-mode: fullscreen)").matches||window.matchMedia("(display-mode: minimal-ui)").matches||navigator.standalone===true||document.referrer.startsWith("android-app://")}catch(e){return false}}
 function isInstalled(){return isStandalone()||localStorage.getItem(IS_SELLER?"khanSellerInstalled":"khanInstalled")==="1"}
 function isMobile(){return window.matchMedia("(max-width: 820px)").matches||"ontouchstart" in window}
 function updateInstallBar(){const bar=$("installBar");if(!bar)return;if(isStandalone())localStorage.setItem(IS_SELLER?"khanSellerInstalled":"khanInstalled","1");bar.classList.toggle("show",isMobile()&&!isInstalled())}
-window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e;localStorage.removeItem("khanInstalled");updateInstallBar()});
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e;localStorage.removeItem(IS_SELLER?"khanSellerInstalled":"khanInstalled");updateInstallBar()});
 window.addEventListener("appinstalled",()=>{deferredInstall=null;localStorage.setItem(IS_SELLER?"khanSellerInstalled":"khanInstalled","1");updateInstallBar();toast(T[lang].installDone)});
 try{window.matchMedia("(display-mode: standalone)").addEventListener("change",updateInstallBar)}catch(e){}
 if(navigator.getInstalledRelatedApps){navigator.getInstalledRelatedApps().then(a=>{if(a&&a.length){localStorage.setItem(IS_SELLER?"khanSellerInstalled":"khanInstalled","1");updateInstallBar()}}).catch(()=>{})}
@@ -866,5 +866,5 @@ $("installBtn").onclick=async()=>{
  openSheet("📲 "+T[lang].installHelp,`<ol class="installsteps"><li>${T[lang].installAndroid}</li><li>${T[lang].installHuawei}</li><li>${T[lang].installIphone}</li></ol><p class="muted">${T[lang].installAfter}</p>`)};
 updateInstallBar();
 applyLang();initLocation();commUpdate();rememberedLogin();handleRecovery();
-if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js?v=9").catch(()=>{});
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js?v=13").catch(()=>{});
 </script><script src="chat.js?v=v9"></script></body></html>
