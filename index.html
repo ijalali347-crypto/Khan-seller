@@ -198,7 +198,7 @@ body.seller #installBar{background:linear-gradient(120deg,#067a6d,#0bb39b);borde
 <div class="panel"><h3 data-i="pastOrders">Past Orders</h3><div id="shopPast" class="muted"></div></div>
 
 </div></section>
-<p class="muted" style="text-align:center">KHAN Seller Account v9 • Shopping Store KPK • <span id="netState"></span></p>
+<p class="muted" style="text-align:center">KHAN Seller Account v10 • Shopping Store KPK • <span id="netState"></span></p>
 </div>
 
 <nav><button class="on" id="navHome">🏠<br><span data-i="home">Home</span></button><button id="navCats">▦<br><span data-i="categories">Categories</span></button><button id="navCart" aria-label="Cart">🛍️<span class="n" id="cartN">0</span><small data-i="cart">Cart</small></button><button id="navOrders">📦<br><span data-i="orders">Orders</span></button><button id="navProfile">👤<br><span data-i="profile">Profile</span></button></nav>
@@ -768,6 +768,28 @@ async function refreshOrderStatuses(){
   }
  }catch(e){}finally{_orderPollBusy=false}
 }
+
+/* Seller: fetch NEW server orders for my shop (not only this phone's local orders) */
+let _sellerFetchBusy=false;
+async function fetchSellerOrders(){
+ if(!IS_SELLER||!ownerSession||!ownerSession.shop||_sellerFetchBusy)return;_sellerFetchBusy=true;
+ try{
+  const r=await fetch(SUPABASE_URL+"/rest/v1/khan_orders?select=order_code,customer_name,phone,address,city,total,items,status,delivery_date,delivery_slot,cancel_reason,return_reason,refund_method,subtotal,app_fee,delivery_fee,seller_amount,rider_name,rider_phone,rider_status,created_at&order=created_at.desc&limit=200",{headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY}});
+  if(!r.ok)return;const rows=await r.json();let changed=false;
+  const mine=rows.filter(row=>Array.isArray(row.items)&&row.items.some(x=>normName(x.shop)===normName(ownerSession.shop)));
+  mine.forEach(row=>{
+   const mapped={id:row.order_code,items:row.items,total:row.total,subtotal:row.subtotal,appFee:row.app_fee,deliveryFee:row.delivery_fee,sellerAmount:row.seller_amount,city:row.city||"Kohat",name:row.customer_name||"",phone:row.phone||"",address:row.address||"",statusCode:row.rider_status==="delivered"?"delivered":row.rider_status==="picked"?"onway":row.rider_status==="accepted"?"rider_accepted":(row.status||"received"),status:statusLabel(row.status||"received"),deliveryDate:row.delivery_date||datePlus(1,row.created_at),deliverySlot:row.delivery_slot||"afternoon",cancelReason:row.cancel_reason||"",returnReason:row.return_reason||"",refundMethod:row.refund_method||"",riderStatus:row.rider_status||null,riderName:row.rider_name||"",riderPhone:row.rider_phone||"",at:row.created_at,timeline:[{code:"received",at:row.created_at}]};
+   const ex=orders.find(o=>o.id===row.order_code);
+   if(!ex){orders.unshift(mapped);changed=true}
+   else if(ex.statusCode!==mapped.statusCode||ex.deliveryDate!==mapped.deliveryDate){Object.assign(ex,mapped);changed=true}
+  });
+  if(changed){orders.sort((a,b)=>String(b.at||"").localeCompare(String(a.at||"")));saveOrders();renderShop()}
+ }catch(e){}finally{_sellerFetchBusy=false}
+}
+window.fetchSellerOrders=fetchSellerOrders;
+setTimeout(fetchSellerOrders,600);setInterval(fetchSellerOrders,5000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)fetchSellerOrders()});
+
 window.refreshOrderStatuses=refreshOrderStatuses;
 setTimeout(refreshOrderStatuses,800);setInterval(refreshOrderStatuses,5000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshOrderStatuses()});
