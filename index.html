@@ -190,7 +190,7 @@ body.seller #installBar{background:linear-gradient(120deg,#067a6d,#0bb39b);borde
 <div><label data-i="stock">Stock</label><input id="pStock" type="number" inputmode="numeric" value="10"></div></div>
 <label>This product is / یہ سامان ہے</label><select id="pType"><option value="shop">🛍️ Shop product / دکان کا سامان</option><option value="restaurant">🍔 Restaurant food / ریستوران کا کھانا</option></select><label>Description / تفصیل (optional)</label><textarea id="pDesc" rows="2" placeholder="Product details: size, colour, quality… / سامان کی تفصیل: سائز، رنگ، کوالٹی…"></textarea><label>Product category / سامان کی قسم</label><select id="pCat"></select><p class="muted" id="pCatHint" style="margin:4px 0 8px">Har product ki apni category hai — ek hi dukaan mein shoes, kapray, cosmetics, sab kuch bech sakte hain. Category sirf is product ki hai, dukaan ki nahi.</p>
 <label data-i="shopname">Shop name</label><input id="pShop" value="Khan Shoes — Saddar, KPK">
-<label data-i="photo">Product photos (optional, up to 5 — first is main)</label><div class="row" style="gap:8px;margin:4px 0 6px"><button type="button" class="btn" style="flex:1;margin:0" onclick="document.getElementById('pCamera').click()">📷 Camera / کیمرہ</button><button type="button" class="btn" style="flex:1;margin:0;background:#0b7a3e" onclick="document.getElementById('pPhoto').click()">🖼️ Gallery / گیلری</button></div><p id="photoPickStatus" style="margin:2px 0 8px;font-weight:900;color:#065f46">📸 0/5 photos selected / منتخب</p><input id="pPhoto" type="file" accept="image/*" multiple style="display:none"><input id="pCamera" type="file" accept="image/*" capture="environment" style="display:none"><div style="background:#f0fdf4;border:2px solid #86efac;border-radius:16px;padding:11px 12px;margin:8px 0"><label style="display:flex;gap:9px;align-items:center;font-weight:900;margin:0"><input id="bgAuto" type="checkbox" checked style="width:22px;height:22px;flex:none"> ✨ Auto clean background + enhance / پس منظر صاف + تصویر بہتر</label><div class="row" style="margin-top:8px"><select id="bgMode" aria-label="Background"><option value="white">⬜ White background / سفید</option><option value="transparent">▦ Transparent / شفاف</option></select></div><p class="muted" style="margin:7px 0 0">Photo add karte hi background saaf, brightness / colour / sharpness behtar ho jayegi. Plain (ek rang) background par sab se acha result. Original photo bhi rahegi — har photo par ↩ Original dabaa kar wapas le sakte hain.</p><p class="muted" id="bgStatus" style="margin:5px 0 0;font-weight:800"></p></div><div id="photoGrid" class="photogrid"></div><img id="cropPrev" alt="">
+<label data-i="photo">Product photos (optional, up to 5 — first is main)</label><div class="row" style="gap:8px;margin:4px 0 6px"><button type="button" class="btn" style="flex:1;margin:0" onclick="document.getElementById('pCamera').click()">📷 Camera / کیمرہ</button><button type="button" class="btn" style="flex:1;margin:0;background:#0b7a3e" onclick="document.getElementById('pPhoto').click()">🖼️ Gallery / گیلری</button></div><p id="photoPickStatus" style="margin:2px 0 8px;font-weight:900;color:#065f46">📸 0/5 photos selected / منتخب</p><input id="pPhoto" type="file" accept="image/*" multiple style="display:none"><input id="pCamera" type="file" accept="image/*" capture="environment" style="display:none"><div style="background:#f0fdf4;border:2px solid #86efac;border-radius:16px;padding:11px 12px;margin:8px 0"><label style="display:flex;gap:9px;align-items:center;font-weight:900;margin:0 0 8px"><input id="cropAuto" type="checkbox" checked style="width:22px;height:22px;flex:none"> ✂️ Auto crop product / پروڈکٹ خودکار کراپ</label><label style="display:flex;gap:9px;align-items:center;font-weight:900;margin:0"><input id="bgAuto" type="checkbox" checked style="width:22px;height:22px;flex:none"> ✨ Auto clean background + enhance / پس منظر صاف + تصویر بہتر</label><div class="row" style="margin-top:8px"><select id="bgMode" aria-label="Background"><option value="white">⬜ White background / سفید</option><option value="transparent">▦ Transparent / شفاف</option></select></div><p class="muted" style="margin:7px 0 0">Auto crop product ko beech mein tight crop karega, poora product katega nahi. Photo add karte hi background saaf, brightness / colour / sharpness behtar ho jayegi. Plain (ek rang) background par sab se acha result. Original photo bhi rahegi — har photo par ↩ Original dabaa kar wapas le sakte hain.</p><p class="muted" id="bgStatus" style="margin:5px 0 0;font-weight:800"></p></div><div id="photoGrid" class="photogrid"></div><img id="cropPrev" alt="">
 <div class="comm" id="commBox"></div>
 <label><span data-i="appFee">App fee (5%)</span>: <b id="commVal">5%</b></label><input id="commRate" type="hidden" value="5">
 <p class="muted" data-i="commnote">Commission is shown only to you, the shop owner. Customers never see it.</p>
@@ -200,7 +200,7 @@ body.seller #installBar{background:linear-gradient(120deg,#067a6d,#0bb39b);borde
 <div class="panel"><h3 data-i="pastOrders">Past Orders</h3><div id="shopPast" class="muted"></div></div>
 
 </div></section>
-<p class="muted" style="text-align:center">KHAN Seller Account v22 • Shopping Store KPK • <span id="netState"></span></p>
+<p class="muted" style="text-align:center">KHAN Seller Account v23 • Shopping Store KPK • <span id="netState"></span></p>
 </div>
 
 <nav><button class="on" id="navHome">🏠<br><span data-i="home">Home</span></button><button id="navCats">▦<br><span data-i="categories">Categories</span></button><button id="navCart" aria-label="Cart">🛍️<span class="n" id="cartN">0</span><small data-i="cart">Cart</small></button><button id="navOrders">📦<br><span data-i="orders">Orders</span></button><button id="navProfile">👤<br><span data-i="profile">Profile</span></button></nav>
@@ -327,14 +327,14 @@ let photoList=[];let photoMeta=[];
 function prodPhotos(p){let a=[];try{a=Array.isArray(p&&p.photos)?p.photos:(typeof (p&&p.photos)==="string"?JSON.parse(p.photos||"[]"):[])}catch(e){a=[]}a=(a||[]).filter(x=>typeof x==="string"&&x);if(p&&p.photo)a=[p.photo,...a.filter(x=>x!==p.photo)];return [...new Set(a)].slice(0,5)}
 function setPhotoList(a){const oldMeta=photoMeta.slice();photoList=[...new Set((a||[]).filter(x=>typeof x==="string"&&x))].slice(0,5);photoMeta=photoList.map(src=>oldMeta.find(m=>m&&(m.clean===src||m.orig===src))||{orig:src,clean:"",mode:"orig"});cropData=photoList[0]||"";renderPhotoGrid()}
 window.renderPhotoGrid=()=>{const ps=$("photoPickStatus");if(ps)ps.textContent="📸 "+photoList.length+"/5 photos selected / منتخب"+(photoList.length?" ✅":"");const g=$("photoGrid");if(!g)return;const cp=$("cropPrev");if(cp)cp.style.display="none";
- g.innerHTML=photoList.map((src,i)=>{const mt=photoMeta[i]||{};return `<div class="photocell ${i===0?"main":""}"><img class="${String(src).startsWith("data:image/png")?"checker":""}" src="${src}" alt="">${i===0?`<span class="mainbadge">⭐ ${T[lang].mainPhoto}</span>`:""}<div class="pbtns"><button type="button" onclick="movePhotoAt(${i},-1)" aria-label="Move left">◀</button><button type="button" onclick="makeMainPhoto(${i})" aria-label="Make main">⭐</button><button type="button" onclick="movePhotoAt(${i},1)" aria-label="Move right">▶</button><button type="button" class="del" onclick="removePhotoAt(${i})" aria-label="Remove">✕</button></div><div class="bgbtns">${mt.clean?`<button type="button" class="${mt.mode==="clean"?"orig":""}" onclick="togglePhotoBg(${i})">${mt.mode==="clean"?"↩ Original":"✨ Clean"}</button>`:`<button type="button" onclick="cleanPhotoAt(${i})">✨ Clean BG</button>`}<button type="button" onclick="comparePhoto(${i})">👁 Before/After</button></div></div>`}).join("")+(photoList.length?`<p class="muted" style="grid-column:1/-1;margin:0">${photoList.length}/5 • ${T[lang].photosHint}</p>`:"")};
+ g.innerHTML=photoList.map((src,i)=>{const mt=photoMeta[i]||{};return `<div class="photocell ${i===0?"main":""}"><img class="${String(src).startsWith("data:image/png")?"checker":""}" src="${src}" alt="">${i===0?`<span class="mainbadge">⭐ ${T[lang].mainPhoto}</span>`:""}<div class="pbtns"><button type="button" onclick="movePhotoAt(${i},-1)" aria-label="Move left">◀</button><button type="button" onclick="makeMainPhoto(${i})" aria-label="Make main">⭐</button><button type="button" onclick="movePhotoAt(${i},1)" aria-label="Move right">▶</button><button type="button" class="del" onclick="removePhotoAt(${i})" aria-label="Remove">✕</button></div><div class="bgbtns">${mt.clean?`<button type="button" class="${mt.mode==="clean"?"orig":""}" onclick="togglePhotoBg(${i})">${mt.mode==="clean"?"↩ Original":"✂️ Auto crop"}</button>`:`<button type="button" onclick="cleanPhotoAt(${i})">✂️ Auto crop</button>`}<button type="button" onclick="comparePhoto(${i})">👁 Before/After</button></div></div>`}).join("")+(photoList.length?`<p class="muted" style="grid-column:1/-1;margin:0">${photoList.length}/5 • ${T[lang].photosHint}</p>`:"")};
 window.removePhotoAt=i=>{photoList.splice(i,1);photoMeta.splice(i,1);setPhotoList(photoList)};
 window.movePhotoAt=(i,d)=>{const j=i+d;if(j<0||j>=photoList.length)return;[photoList[i],photoList[j]]=[photoList[j],photoList[i]];[photoMeta[i],photoMeta[j]]=[photoMeta[j],photoMeta[i]];setPhotoList(photoList)};
 window.makeMainPhoto=i=>{const[x]=photoList.splice(i,1);photoList.unshift(x);const[m]=photoMeta.splice(i,1);photoMeta.unshift(m);setPhotoList(photoList)};
 function cropFile(f){return new Promise(res=>{let done=false;const fin=v=>{if(!done){done=true;res(v||"")}};
  const draw=img=>{try{const w=img.naturalWidth||img.width,h=img.naturalHeight||img.height;if(!w||!h)return fin("");
-  const s=Math.min(w,h),c=document.createElement("canvas");c.width=c.height=640;
-  c.getContext("2d").drawImage(img,(w-s)/2,(h-s)/2,s,s,0,0,640,640);
+  const sc=Math.min(1,1000/Math.max(w,h)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(w*sc));c.height=Math.max(1,Math.round(h*sc));
+  c.getContext("2d").drawImage(img,0,0,c.width,c.height);
   fin(c.toDataURL(/png/i.test(f.type||"")?"image/png":"image/jpeg",.82))}catch(e){fin("")}};
  const viaReader=()=>{try{const r=new FileReader();r.onload=()=>{const i2=new Image();i2.onload=()=>draw(i2);i2.onerror=()=>fin("");i2.src=r.result};r.onerror=()=>fin("");r.readAsDataURL(f)}catch(e){fin("")}};
  try{const url=URL.createObjectURL(f),img=new Image();
@@ -404,16 +404,68 @@ function sharpenCanvas(c,amt){try{const x=c.getContext("2d"),w=c.width,h=c.heigh
   for(let k=0;k<3;k++){const v=d[p+k]*(1+4*amt)-amt*(d[p-4+k]+d[p+4+k]+d[p-w*4+k]+d[p+w*4+k]);o[p+k]=v<0?0:v>255?255:v}
   o[p+3]=d[p+3]}
  x.putImageData(out,0,0)}catch(e){}return c}
-async function cleanBgPhoto(src,mode){
- const img=await loadImg(src),S=640,c=document.createElement("canvas");c.width=c.height=S;
- const cx=c.getContext("2d"),s=Math.min(img.width,img.height);
- cx.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,S,S);
+/* ===== Auto crop: detect product bounds on the FULL photo, crop tight
+   with padding, centre in a square, never cut the product. Uncertain ->
+   centre square crop. Works with conservative clean BG + enhance. ===== */
+/*CROPSTART*/
+function detectProductBounds(px,w,h){
+ const m=cleanMask(px,w,h);
+ if(m&&m.bbox)return{...m.bbox,via:"mask"};
+ /* fallback: pixels far from the border colour, row/column projection.
+    Conservative gates so a busy scene falls back instead of cutting. */
+ const dist=(i,r,g,b)=>{const dr=px[i]-r,dg=px[i+1]-g,db=px[i+2]-b;return Math.sqrt(dr*dr+dg*dg+db*db)};
+ const rs=[],gs=[],bs=[];
+ for(let x=0;x<w;x+=2)for(const y of[0,h-1]){const p=(y*w+x)*4;rs.push(px[p]);gs.push(px[p+1]);bs.push(px[p+2])}
+ for(let y=0;y<h;y+=2)for(const x of[0,w-1]){const p=(y*w+x)*4;rs.push(px[p]);gs.push(px[p+1]);bs.push(px[p+2])}
+ const med=a=>{a.sort((p,q)=>p-q);return a[a.length>>1]},mr=med(rs),mg=med(gs),mb=med(bs);
+ const col=new Float32Array(w),row=new Float32Array(h);let tot=0;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){if(dist((y*w+x)*4,mr,mg,mb)>85){col[x]++;row[y]++;tot++}}
+ const frac=tot/(w*h);if(frac<0.03||frac>0.75)return null;
+ const span=(a,n,lim)=>{let lo=-1,hi=-1;for(let i=0;i<n;i++)if(a[i]>lim){if(lo<0)lo=i;hi=i}return[lo,hi]};
+ const[x0,x1]=span(col,w,h*0.04),[y0,y1]=span(row,h,w*0.04);
+ if(x0<0||y0<0)return null;
+ const bw=x1-x0+1,bh=y1-y0+1;
+ if(bw<w*0.12||bh<h*0.12)return null;
+ if(bw>w*0.96&&bh>h*0.96)return null; /* fills frame: nothing to gain, unsafe */
+ if(tot/(bw*bh)<0.30)return null; /* sparse = scattered background, not one product */
+ return{x0,y0,x1,y1,via:"saliency"};
+}
+function autoCropRect(b,w,h){
+ const bw=b.x1-b.x0+1,bh=b.y1-b.y0+1,pad=Math.round(Math.max(bw,bh)*0.09)+6;
+ const side=Math.max(bw,bh)+pad*2,cx=(b.x0+b.x1+1)/2,cy=(b.y0+b.y1+1)/2;
+ return{x:cx-side/2,y:cy-side/2,side,pad};
+}
+/*CROPEND*/
+async function cleanBgPhoto(src,mode,opts){
+ opts=opts||{};const doCrop=opts.crop!==false,doClean=opts.clean!==false;
+ const img=await loadImg(src),S=800;
+ const iw=img.width,ih=img.height,ds=Math.min(1,640/Math.max(iw,ih));
+ const det=document.createElement("canvas");det.width=Math.max(1,Math.round(iw*ds));det.height=Math.max(1,Math.round(ih*ds));
+ const dx=det.getContext("2d");dx.drawImage(img,0,0,det.width,det.height);
+ let bounds=null;try{bounds=doCrop?detectProductBounds(dx.getImageData(0,0,det.width,det.height).data,det.width,det.height):null}catch(e){}
+ const c=document.createElement("canvas");c.width=c.height=S;const cx=c.getContext("2d");
+ let cropped=false;
+ if(bounds){
+  const r=autoCropRect(bounds,det.width,det.height),k=1/ds;
+  /* fill square with border colour first so padding never cuts product */
+  cx.fillStyle="#ffffff";cx.fillRect(0,0,S,S);
+  const sx=r.x*k,sy=r.y*k,ss=r.side*k,ix=Math.max(0,sx),iy=Math.max(0,sy),ix2=Math.min(iw,sx+ss),iy2=Math.min(ih,sy+ss);
+  if(ix2>ix&&iy2>iy)cx.drawImage(img,ix,iy,ix2-ix,iy2-iy,(ix-sx)/ss*S,(iy-sy)/ss*S,(ix2-ix)/ss*S,(iy2-iy)/ss*S);
+  cropped=true;
+ }else{
+  const s=Math.min(iw,ih);cx.drawImage(img,(iw-s)/2,(ih-s)/2,s,s,0,0,S,S);
+ }
+ if(!doClean){
+  const prod=document.createElement("canvas");prod.width=prod.height=S;const pctx=prod.getContext("2d");
+  pctx.filter="brightness(1.06) contrast(1.10) saturate(1.16)";pctx.drawImage(c,0,0);pctx.filter="none";
+  sharpenCanvas(prod,0.22);
+  return{src:prod.toDataURL("image/jpeg",.87),removed:false,cropped};
+ }
  const px=cx.getImageData(0,0,S,S).data,m=cleanMask(px,S,S);
  const prod=document.createElement("canvas");prod.width=prod.height=S;const pctx=prod.getContext("2d");
- /* auto enhance: brightness, contrast, colour — product only, white stays white */
  pctx.filter="brightness(1.06) contrast(1.10) saturate(1.16)";
  pctx.drawImage(c,0,0);pctx.filter="none";
- if(!m){sharpenCanvas(prod,0.22);return{src:prod.toDataURL("image/jpeg",.85),removed:false}}
+ if(!m){sharpenCanvas(prod,0.22);return{src:prod.toDataURL("image/jpeg",.85),removed:false,cropped}}
  const mask=document.createElement("canvas");mask.width=mask.height=S;const mx=mask.getContext("2d"),md=mx.createImageData(S,S);
  for(let i=0;i<S*S;i++){const a=m.removed[i]?0:255;md.data[i*4]=md.data[i*4+1]=md.data[i*4+2]=255;md.data[i*4+3]=a}
  mx.putImageData(md,0,0);
@@ -423,24 +475,24 @@ async function cleanBgPhoto(src,mode){
  sharpenCanvas(prod,0.22);
  const out=document.createElement("canvas");out.width=out.height=S;const ox=out.getContext("2d");
  if(mode!=="transparent"){ox.fillStyle="#ffffff";ox.fillRect(0,0,S,S)}
- const b=m.bbox,bw=b.x1-b.x0+1,bh=b.y1-b.y0+1,sc=Math.min(552/bw,552/bh),dw=bw*sc,dh=bh*sc;
+ const b=m.bbox,bw=b.x1-b.x0+1,bh=b.y1-b.y0+1,sc=Math.min(690/bw,690/bh),dw=bw*sc,dh=bh*sc;
  if(mode!=="transparent"){ox.save();ox.shadowColor="rgba(0,0,0,.16)";ox.shadowBlur=18;ox.shadowOffsetY=8;
   ox.drawImage(prod,b.x0,b.y0,bw,bh,(S-dw)/2,(S-dh)/2,dw,dh);ox.restore()}
  ox.drawImage(prod,b.x0,b.y0,bw,bh,(S-dw)/2,(S-dh)/2,dw,dh);
- return{src:out.toDataURL(mode==="transparent"?"image/png":"image/jpeg",.87),removed:true};
+ return{src:out.toDataURL(mode==="transparent"?"image/png":"image/jpeg",.87),removed:true,cropped};
 }
 window.togglePhotoBg=i=>{const mt=photoMeta[i];if(!mt||!mt.clean)return;
  if(mt.mode==="clean"){photoList[i]=mt.orig;mt.mode="orig"}else{photoList[i]=mt.clean;mt.mode="clean"}
  cropData=photoList[0]||"";renderPhotoGrid()};
 window.cleanPhotoAt=async i=>{const mt=photoMeta[i]||{orig:photoList[i],clean:"",mode:"orig"};photoMeta[i]=mt;
- bgStatus("✨ Background saaf ho raha hai… / پس منظر صاف ہو رہا ہے…");
- try{const r=await cleanBgPhoto(mt.orig,($("bgMode")||{}).value||"white");
-  mt.clean=r.src;mt.mode="clean";photoList[i]=r.src;cropData=photoList[0]||"";renderPhotoGrid();
-  bgStatus(r.removed?"✨ Background saaf ✅ Original bhi mehfooz hai.":"✨ Photo enhance ho gayi ✅ Background saaf nahi hua — plain background par photo lein.");
-  toast(r.removed?"✨ Background saaf ✅":"✨ Enhance ✅")}
+ bgStatus("✂️ Auto crop + background saaf ho raha hai…");
+ try{const r=await cleanBgPhoto(mt.orig,($("bgMode")||{}).value||"white",{crop:!$("cropAuto")||$("cropAuto").checked,clean:!$("bgAuto")||$("bgAuto").checked});
+  mt.clean=r.src;mt.cropped=!!r.cropped;mt.removed=!!r.removed;mt.mode="clean";photoList[i]=r.src;cropData=photoList[0]||"";renderPhotoGrid();
+  bgStatus((r.cropped?"✂️ Auto crop ✅ ":"")+(r.removed?"✨ Background saaf ✅ Original bhi mehfooz hai.":"✨ Photo enhance ho gayi ✅"));
+  toast(r.cropped?"✂️ Auto crop ✅":"✨ Enhance ✅")}
  catch(e){bgStatus("⚠️ Is photo ka background saaf nahi hua. Original photo waisi hi hai.");toast("⚠️ Background saaf nahi hua")}};
 window.comparePhoto=i=>{const mt=photoMeta[i];if(!mt)return;
- openSheet("📸 Before / After — پہلے / بعد",`<div class="bgcompare"><figure><img src="${mt.orig}" alt=""><figcaption>Original</figcaption></figure><figure><img src="${mt.clean||mt.orig}" alt=""><figcaption>${mt.clean?"✨ Clean":"Clean nahi hua"}</figcaption></figure></div><div style="height:12px"></div>${mt.clean?`<button class="btn" onclick="togglePhotoBg(${i});closeSheet()">${mt.mode==="clean"?"↩ Original rakhein":"✨ Clean rakhein"}</button>`:`<button class="btn" onclick="closeSheet();cleanPhotoAt(${i})">✨ Background saaf karein</button>`}`)};
+ openSheet("📸 Before / After — پہلے / بعد",`<div class="bgcompare"><figure><img src="${mt.orig}" alt=""><figcaption>Original</figcaption></figure><figure><img src="${mt.clean||mt.orig}" alt=""><figcaption>${mt.clean?"✂️ Auto crop + ✨ Clean":"Auto crop nahi hua"}</figcaption></figure></div><div style="height:12px"></div>${mt.clean?`<button class="btn" onclick="togglePhotoBg(${i});closeSheet()">${mt.mode==="clean"?"↩ Original rakhein":"✂️ Auto crop rakhein"}</button>`:`<button class="btn" onclick="closeSheet();cleanPhotoAt(${i})">✂️ Auto crop karein</button>`}`)};
 
 window.galDots=el=>{const i=Math.round(el.scrollLeft/Math.max(1,el.clientWidth));const dots=el.parentElement.querySelectorAll(".galdots i");dots.forEach((d,j)=>d.classList.toggle("on",j===Math.abs(i)))};
 function galleryHtml(p){const a=prodPhotos(p);if(!a.length)return `<div class="ph" style="border-radius:16px">${p.emoji||"🛍️"}</div>`;if(a.length===1)return `<div class="ph" style="border-radius:16px"><img src="${a[0]}" alt=""></div>`;
@@ -952,23 +1004,23 @@ $("pPrice").oninput=commUpdate;let catTimer;$("pName").oninput=()=>{clearTimeout
 async function handlePickedPhotos(input){const files=[...((input&&input.files)||[])];if(input)input.value="";
  if(!files.length)return;const room=5-photoList.length;
  if(room<=0){toast(T[lang].photoMax);return}
- const picked=files.slice(0,room),auto=!$("bgAuto")||$("bgAuto").checked,mode=($("bgMode")||{}).value||"white";
+ const picked=files.slice(0,room),doCrop=!$("cropAuto")||$("cropAuto").checked,doClean=!$("bgAuto")||$("bgAuto").checked,auto=doCrop||doClean,mode=($("bgMode")||{}).value||"white";
  const ps=$("photoPickStatus");if(ps)ps.textContent="⏳ "+picked.length+" photo selected — preview ban raha hai…";
- let added=0,cleaned=0;
+ let added=0,cleaned=0,croppedN=0;
  for(let fi=0;fi<picked.length;fi++){const d=await cropFile(picked[fi]);
   if(!d)continue;
   photoMeta.push({orig:d,clean:"",mode:"orig"});setPhotoList([...photoList,d]);added++;
   const grid=$("photoGrid");if(grid)grid.scrollIntoView({behavior:"smooth",block:"nearest"});
-  if(auto){bgStatus("✨ Photo "+(fi+1)+"/"+picked.length+" — background saaf + enhance ho raha hai…");
-   try{const r=await cleanBgPhoto(d,mode);const idx=photoList.indexOf(d);
-    if(idx>=0&&r.src&&r.src!==d){photoMeta[idx]={orig:d,clean:r.src,mode:"clean"};
-     const nl=photoList.slice();nl[idx]=r.src;setPhotoList(nl);if(r.removed)cleaned++}}
+  if(auto){bgStatus("✂️ Photo "+(fi+1)+"/"+picked.length+" — auto crop + background saaf ho raha hai…");
+   try{const r=await cleanBgPhoto(d,mode,{crop:doCrop,clean:doClean});const idx=photoList.indexOf(d);
+    if(idx>=0&&r.src&&r.src!==d){photoMeta[idx]={orig:d,clean:r.src,mode:"clean",cropped:!!r.cropped,removed:!!r.removed};
+     const nl=photoList.slice();nl[idx]=r.src;setPhotoList(nl);if(r.removed)cleaned++;if(r.cropped)croppedN++}}
    catch(err){}}}
  if(!added){if(ps)ps.textContent="⚠️ Photo nahi khuli — doosri photo try karein (JPG/PNG). "+photoList.length+"/5 selected";
   toast("⚠️ Photo nahi khuli — JPG/PNG photo try karein");return}
- bgStatus(auto?(cleaned?"✨ "+cleaned+" photo background saaf ✅ Har photo par ↩ Original se purani photo wapas.":"✨ Photo enhance ho gayi ✅ Background ke liye plain (ek rang) background par photo lein."):"");
+ bgStatus(auto?("✂️ "+croppedN+" photo auto crop ✅"+(cleaned?" ✨ "+cleaned+" background saaf ✅":"")+" Har photo par 👁 Before/After dekhein, ↩ Original se purani photo wapas."):"");
  await detectBarcodeFromPhotos(picked);
- toast("📸 "+photoList.length+"/5 ✅"+(cleaned?" ✨":"")+(files.length>room?" • "+T[lang].photoMax:""))}
+ toast("📸 "+photoList.length+"/5 ✅"+(croppedN?" ✂️":"")+(cleaned?" ✨":"")+(files.length>room?" • "+T[lang].photoMax:""))}
 $("pPhoto").onchange=e=>handlePickedPhotos(e.target);
 $("pCamera").onchange=e=>handlePickedPhotos(e.target);
 let editingId="";
@@ -1118,5 +1170,5 @@ $("installBtn").onclick=async()=>{
  openSheet("📲 "+T[lang].installHelp,`<ol class="installsteps"><li>${T[lang].installAndroid}</li><li>${T[lang].installHuawei}</li><li>${T[lang].installIphone}</li></ol><p class="muted">${T[lang].installAfter}</p>`)};
 updateInstallBar();
 applyLang();initLocation();commUpdate();rememberedLogin();handleRecovery();
-if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js?v=19").catch(()=>{});
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js?v=23").catch(()=>{});
 </script><script src="chat.js?v=v9"></script><script src="push.js?v=1"></script></body></html>
