@@ -200,7 +200,7 @@ body.seller #installBar{background:linear-gradient(120deg,#067a6d,#0bb39b);borde
 <div class="panel"><h3 data-i="pastOrders">Past Orders</h3><div id="shopPast" class="muted"></div></div>
 
 </div></section>
-<p class="muted" style="text-align:center">KHAN Seller Account v20 • Shopping Store KPK • <span id="netState"></span></p>
+<p class="muted" style="text-align:center">KHAN Seller Account v21 • Shopping Store KPK • <span id="netState"></span></p>
 </div>
 
 <nav><button class="on" id="navHome">🏠<br><span data-i="home">Home</span></button><button id="navCats">▦<br><span data-i="categories">Categories</span></button><button id="navCart" aria-label="Cart">🛍️<span class="n" id="cartN">0</span><small data-i="cart">Cart</small></button><button id="navOrders">📦<br><span data-i="orders">Orders</span></button><button id="navProfile">👤<br><span data-i="profile">Profile</span></button></nav>
@@ -344,40 +344,56 @@ function cropFile(f){return new Promise(res=>{let done=false;const fin=v=>{if(!d
 /* ===== v19/v58: auto clean background + enhance (free, in-browser, no upload) ===== */
 function bgStatus(t){const e=$("bgStatus");if(e)e.textContent=t||""}
 /*BGSTART*/
+/* v21/v60 conservative: NEVER erase the product. Background is removed ONLY
+   when the border is one plain colour and the kept part is one solid product.
+   Any doubt -> return null -> caller keeps original photo, enhance only.
+   (Old flood-fill chained through similar neighbours and ate a dark-blue
+   shampoo box on a busy table background.) */
 function cleanMask(px,w,h){
  const n=w*h,dist=(i,r,g,b)=>{const dr=px[i]-r,dg=px[i+1]-g,db=px[i+2]-b;return Math.sqrt(dr*dr+dg*dg+db*db)};
- const rs=[],gs=[],bs=[];
- for(let x=0;x<w;x+=4){for(const y of[0,1,h-2,h-1]){const i=(y*w+x)*4;rs.push(px[i]);gs.push(px[i+1]);bs.push(px[i+2])}}
- for(let y=0;y<h;y+=4){for(const x of[0,1,w-2,w-1]){const i=(y*w+x)*4;rs.push(px[i]);gs.push(px[i+1]);bs.push(px[i+2])}}
+ const rs=[],gs=[],bs=[],border=[];
+ for(let x=0;x<w;x+=2){for(const y of[0,1,h-2,h-1]){const p=y*w+x;border.push(p);rs.push(px[p*4]);gs.push(px[p*4+1]);bs.push(px[p*4+2])}}
+ for(let y=0;y<h;y+=2){for(const x of[0,1,w-2,w-1]){const p=y*w+x;border.push(p);rs.push(px[p*4]);gs.push(px[p*4+1]);bs.push(px[p*4+2])}}
  const med=a=>{a.sort((p,q)=>p-q);return a[a.length>>1]},mr=med(rs),mg=med(gs),mb=med(bs);
- let dev=0,cnt=0;for(let x=0;x<w;x+=8){for(const y of[0,h-1]){dev+=dist((y*w+x)*4,mr,mg,mb);cnt++}}
- dev/=Math.max(1,cnt);
- const base=Math.max(42,Math.min(105,42+dev*1.15));
+ /* plain-border gate: most of the border must be near ONE colour */
+ let far=0;const bd=[];
+ for(const p of border){const d=dist(p*4,mr,mg,mb);bd.push(d);if(d>60)far++}
+ if(far/border.length>0.30)return null; /* busy / multi-colour background */
+ bd.sort((a,b)=>a-b);const dev=bd[bd.length>>1];
+ const base=Math.max(34,Math.min(56,34+dev*0.9)); /* tight: no chaining into product */
  const removed=new Uint8Array(n),q=new Int32Array(n);let qh=0,qt=0;
- const seed=p=>{if(!removed[p]&&dist(p*4,mr,mg,mb)<base*1.45){removed[p]=1;q[qt++]=p}};
+ const seed=p=>{if(!removed[p]&&dist(p*4,mr,mg,mb)<base){removed[p]=1;q[qt++]=p}};
  for(let x=0;x<w;x++){seed(x);seed((h-1)*w+x)}for(let y=0;y<h;y++){seed(y*w);seed(y*w+w-1)}
- while(qh<qt){const p=q[qh++],x=p%w,y=(p/w)|0,pi=p*4;
+ while(qh<qt){const p=q[qh++],x=p%w,y=(p/w)|0;
   const nb=[x>0?p-1:-1,x<w-1?p+1:-1,y>0?p-w:-1,y<h-1?p+w:-1];
-  for(const m of nb){if(m<0||removed[m])continue;const mi=m*4;
-   if(dist(mi,mr,mg,mb)<base||(dist(mi,px[pi],px[pi+1],px[pi+2])<26&&dist(mi,mr,mg,mb)<base+75)){removed[m]=1;q[qt++]=m}}}
+  for(const m of nb){if(m<0||removed[m])continue;
+   if(dist(m*4,mr,mg,mb)<base){removed[m]=1;q[qt++]=m}}}
  let borderKept=0,borderTot=0;for(let x=0;x<w;x++){borderTot+=2;if(!removed[x])borderKept++;if(!removed[(h-1)*w+x])borderKept++}for(let y=0;y<h;y++){borderTot+=2;if(!removed[y*w])borderKept++;if(!removed[y*w+w-1])borderKept++}
- if(borderKept/borderTot>0.4)return null; /* busy background: enhance only, no bad cut-out */
+ if(borderKept/borderTot>0.30)return null;
  let rem=0;for(let i=0;i<n;i++)rem+=removed[i];
- const frac=rem/n;if(frac<0.02||frac>0.93)return null;
- /* drop small kept islands (noise/shadow bits), keep real product parts */
+ const frac=rem/n;if(frac<0.04||frac>0.88)return null;
+ /* kept part must be ONE solid product, not scattered fragments */
  const seen=new Uint8Array(n),comps=[];
- for(let s=0;s<n;s++){if(removed[s]||seen[s])continue;const stack=[s];seen[s]=1;const comp=[];
-  while(stack.length){const p=stack.pop();comp.push(p);const x=p%w,y=(p/w)|0;
+ for(let s=0;s<n;s++){if(removed[s]||seen[s])continue;const stack=[s];seen[s]=1;let size=0;
+  while(stack.length){const p=stack.pop();size++;const x=p%w,y=(p/w)|0;
    const nb=[x>0?p-1:-1,x<w-1?p+1:-1,y>0?p-w:-1,y<h-1?p+w:-1];
    for(const m of nb)if(m>=0&&!removed[m]&&!seen[m]){seen[m]=1;stack.push(m)}}
-  comps.push(comp)}
- comps.sort((a,b)=>b.length-a.length);
- const keepMin=Math.max(180,(comps[0]?comps[0].length:0)*0.02);
- for(const c of comps)if(c.length<keepMin)for(const p of c)removed[p]=1;
- let x0=w,y0=h,x1=-1,y1=-1,kept=0;
- for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(!removed[y*w+x]){kept++;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
- if(kept<n*0.03||x1<0)return null;
- if(x1-x0>w*0.97&&y1-y0>h*0.97)return null; /* kept bits everywhere = busy bg */
+  comps.push(size)}
+ comps.sort((a,b)=>b-a);
+ const kept=n-rem;
+ if(kept<n*0.05)return null;
+ if(!comps.length||comps[0]<kept*0.65)return null; /* fragments = product was eaten */
+ let x0=w,y0=h,x1=-1,y1=-1;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(!removed[y*w+x]){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+ if(x1<0)return null;
+ const bw=x1-x0+1,bh=y1-y0+1;
+ if(kept/(bw*bh)<0.38)return null; /* sparse bits inside big box = unsafe */
+ if(bw>w*0.97&&bh>h*0.97)return null;
+ /* centre guard: product normally sits in the middle; if the middle was
+    mostly removed, the fill leaked into the product -> keep original */
+ let cTot=0,cRem=0;
+ for(let y=(h*0.35)|0;y<h*0.65;y++)for(let x=(w*0.35)|0;x<w*0.65;x++){cTot++;if(removed[y*w+x])cRem++}
+ if(cTot&&cRem/cTot>0.80)return null;
  return{removed,bbox:{x0,y0,x1,y1},frac};
 }
 /*BGEND*/
