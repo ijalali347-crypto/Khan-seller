@@ -184,7 +184,7 @@ body.seller #installBar{background:linear-gradient(120deg,#067a6d,#0bb39b);borde
 <div class="stats"><div class="stat"><b id="stProducts">0</b><span id="stProductsLabel" data-i="products">Products</span></div><div class="stat sales"><b id="stSales">Rs 0</b><span data-i="totalSales">Total Sales</span></div><div class="stat"><b id="stOrders">0</b><span data-i="currentOrders">Current Orders</span></div><div class="stat"><b id="stScheduled">0</b><span data-i="scheduledOrders">Scheduled Orders</span></div></div>
 <div class="panel" id="sellerMySec"><h3 id="mySecTitle" data-i="myproducts">My Products</h3><button class="btn" id="uploadPhotosBtn" onclick="repairPhotos(true)">📸 <span data-i="uploadPhotos">Upload photos to server</span></button><p class="muted" id="photoRepairStatus"></p><div id="myProducts"></div></div>
 <div class="panel" id="sellerAddSec"><h3 id="addSecTitle" data-i="addproduct">Add Product</h3>
-<div style="background:#e8f7ee;border:2px solid #16a34a;border-radius:16px;padding:12px;margin:4px 0 10px"><b style="font-size:17px">🔖 Add Product by Barcode / بار کوڈ سے پروڈکٹ شامل کریں</b><p class="muted" style="margin:4px 0 8px">Barcode scan karein ya number likhein — agar ye product pehle kisi dukaan ne add kiya hai to photo, naam, price aur category khud aa jayegi. Sirf stock check karke Publish dabayein.</p><label style="font-weight:700">Barcode number / بار کوڈ نمبر</label><input id="pBarcode" inputmode="numeric" autocomplete="off" placeholder="8964001234567" style="width:100%;font-size:20px;font-weight:700;letter-spacing:1px;padding:12px;border:2px solid #16a34a;border-radius:12px;background:#fff;color:#111"><button class="btn" type="button" onclick="startBarcodeScan()" style="width:100%;margin-top:8px">📷 Scan Barcode</button><div id="scanWrap" style="display:none;margin:8px 0"><video id="scanVideo" playsinline muted autoplay style="width:100%;min-height:220px;object-fit:cover;border-radius:16px;background:#000"></video><p id="scanStatus" class="muted" style="margin:6px 2px">📷 Scanning… barcode camera ke samne rakhein / بار کوڈ کیمرے کے سامنے رکھیں</p><button class="btn alt" type="button" onclick="stopBarcodeScan()">✕ Close camera / کیمرہ بند کریں</button></div><div id="barcodeBox" class="catalog"></div></div>
+<div style="background:#e8f7ee;border:2px solid #16a34a;border-radius:16px;padding:12px;margin:4px 0 10px"><b style="font-size:17px">🔖 Add Product by Barcode / بار کوڈ سے پروڈکٹ شامل کریں</b><p class="muted" style="margin:4px 0 8px">Barcode scan karein ya number likhein — pehle KHAN catalog, phir free product database se photo, naam aur category khud aa jayegi. Apni price aur stock check karke Publish dabayein.</p><label style="font-weight:700">Barcode number / بار کوڈ نمبر</label><input id="pBarcode" inputmode="numeric" autocomplete="off" placeholder="8964001234567" style="width:100%;font-size:20px;font-weight:700;letter-spacing:1px;padding:12px;border:2px solid #16a34a;border-radius:12px;background:#fff;color:#111"><button class="btn" type="button" onclick="startBarcodeScan()" style="width:100%;margin-top:8px">📷 Scan Barcode</button><div id="scanWrap" style="display:none;margin:8px 0"><video id="scanVideo" playsinline muted autoplay style="width:100%;min-height:220px;object-fit:cover;border-radius:16px;background:#000"></video><p id="scanStatus" class="muted" style="margin:6px 2px">📷 Scanning… barcode camera ke samne rakhein / بار کوڈ کیمرے کے سامنے رکھیں</p><button class="btn alt" type="button" onclick="stopBarcodeScan()">✕ Close camera / کیمرہ بند کریں</button></div><div id="barcodeBox" class="catalog"></div></div>
 <label data-i="pname">Product name</label><input id="pName" placeholder="Men Running Shoes" autocomplete="off"><div id="catalogBox" class="catalog"></div>
 <div class="row"><div><label data-i="price">Price (Rs)</label><input id="pPrice" type="number" inputmode="numeric" placeholder="3500"></div>
 <div><label data-i="stock">Stock</label><input id="pStock" type="number" inputmode="numeric" value="10"></div></div>
@@ -200,7 +200,7 @@ body.seller #installBar{background:linear-gradient(120deg,#067a6d,#0bb39b);borde
 <div class="panel"><h3 data-i="pastOrders">Past Orders</h3><div id="shopPast" class="muted"></div></div>
 
 </div></section>
-<p class="muted" style="text-align:center">KHAN Seller Account v21 • Shopping Store KPK • <span id="netState"></span></p>
+<p class="muted" style="text-align:center">KHAN Seller Account v22 • Shopping Store KPK • <span id="netState"></span></p>
 </div>
 
 <nav><button class="on" id="navHome">🏠<br><span data-i="home">Home</span></button><button id="navCats">▦<br><span data-i="categories">Categories</span></button><button id="navCart" aria-label="Cart">🛍️<span class="n" id="cartN">0</span><small data-i="cart">Cart</small></button><button id="navOrders">📦<br><span data-i="orders">Orders</span></button><button id="navProfile">👤<br><span data-i="profile">Profile</span></button></nav>
@@ -660,28 +660,99 @@ function finishOwnerLogin(p,supa,note){ownerSession={role:"seller",...p,supabase
 window.ownerLogout=async()=>{const cur=ownerSession||JSON.parse(localStorage.getItem("khanOwnerSession")||"null");if(cur&&cur.email)rememberProfile("seller",cur);await supaLogout("seller");ownerSession=null;localStorage.removeItem("khanOwnerSession");rememberedLogin();setMode(true);toast(T[lang].logout);openOwnerLogin("login")};
 
 
-/* Barcode: first seller saves it, other sellers scan -> auto-fill */
+/* Barcode: KHAN catalog first, then free public product databases.
+   Google has no free barcode API and scraping Google is against its terms,
+   so we use Open Food/Beauty/Products Facts + ProductGuru + UPCitemdb trial (no key). */
 const normBarcode=v=>String(v||"").replace(/[^0-9A-Za-z-]/g,"").trim();
-window._barcodeFound=null;
+window._barcodeFound=null;let _barcodeSeq=0;
+function barcodeCategory(text,fallback){
+ const t=String(text||"").toLowerCase();
+ if(/shampoo|soap|beauty|cosmetic|makeup|lipstick|cream|lotion|perfume|hair|skin|toothpaste|deodorant|dandruff/.test(t))return "Cosmetics";
+ if(/shoe|sneaker|footwear/.test(t))return "Shoes";
+ if(/shirt|cloth|dress|jeans|fabric|apparel/.test(t))return "Clothes";
+ if(/bag|backpack|purse|wallet/.test(t))return "Bags";
+ if(/watch/.test(t))return "Watches";
+ if(/phone|electronic|charger|cable|battery|headphone|computer/.test(t))return "Electronics";
+ if(/sport|football|cricket|ball|fitness/.test(t))return "Sports";
+ if(/baby|kids|children|toy/.test(t))return "Kids";
+ if(/food|drink|beverage|snack|chocolate|spread|cola|soda|juice|tea|coffee|biscuit|grocery|breakfast|dessert/.test(t))return "Grocery";
+ if(/home|kitchen|clean|detergent|household/.test(t))return "Home";
+ return fallback||"Other";
+}
+async function fetchJsonTimeout(url,ms){
+ const ctl=(typeof AbortController!=="undefined")?new AbortController():null;
+ const timer=ctl?setTimeout(()=>ctl.abort(),ms||7000):null;
+ try{const r=await fetch(url,ctl?{signal:ctl.signal}:undefined);if(!r.ok)return null;return await r.json()}
+ catch(e){return null}finally{if(timer)clearTimeout(timer)}
+}
+async function lookupPublicBarcode(code){
+ if(!/^\d{8,14}$/.test(code))return null;
+ const fields="product_name,product_name_en,brands,image_front_url,image_url,categories_tags,generic_name,quantity";
+ const sources=[
+  ["Open Food Facts","https://world.openfoodfacts.org/api/v2/product/","Grocery"],
+  ["Open Beauty Facts","https://world.openbeautyfacts.org/api/v2/product/","Cosmetics"],
+  ["Open Products Facts","https://world.openproductsfacts.org/api/v2/product/","Other"]
+ ];
+ for(const [label,base,fallback] of sources){
+  const j=await fetchJsonTimeout(base+encodeURIComponent(code)+".json?fields="+fields,7000);
+  const p=j&&j.product;
+  if(p&&(p.product_name||p.product_name_en||p.brands)){
+   const brand=String(p.brands||"").split(",")[0].trim();
+   let name=String(p.product_name_en||p.product_name||"").trim();
+   if(brand&&!name.toLowerCase().includes(brand.toLowerCase()))name=(brand+" "+name).trim();
+   if(p.quantity&&!name.toLowerCase().includes(String(p.quantity).toLowerCase()))name=(name+" "+p.quantity).trim();
+   const tags=(p.categories_tags||[]).map(x=>String(x).replace(/^[a-z]{2}:/,"").replace(/-/g," "));
+   const desc=[p.generic_name,p.quantity,tags.slice(-3).join(", ")].filter(Boolean).join(" • ");
+   return {name,category:barcodeCategory(name+" "+desc+" "+tags.join(" "),fallback),price:"",shop:"",photo:p.image_front_url||p.image_url||"",photos:(p.image_front_url||p.image_url)?[p.image_front_url||p.image_url]:[],shopType:"shop",desc,barcode:code,source:label,external:true};
+  }
+ }
+ const g=await fetchJsonTimeout("https://myproduct.guru/lookup/"+encodeURIComponent(code)+".json",7000);
+ if(g&&g.found!==false&&(g.name||g.brand)){
+  const brand=String(g.brand||"").trim();let name=String(g.name||brand).trim();
+  if(brand&&!name.toLowerCase().includes(brand.toLowerCase()))name=(brand+" "+name).trim();
+  if(g.quantity&&!name.toLowerCase().includes(String(g.quantity).toLowerCase()))name=(name+" "+g.quantity).trim();
+  const desc=[g.category_name,g.quantity,g.description].filter(Boolean).join(" • ").slice(0,300);
+  const photo=g.image_url||g.image||"";
+  return {name,category:barcodeCategory(name+" "+desc,"Other"),price:"",shop:"",photo,photos:photo?[photo]:[],shopType:"shop",desc,barcode:code,source:"ProductGuru",external:true};
+ }
+ const u=await fetchJsonTimeout("https://api.upcitemdb.com/prod/trial/lookup?upc="+encodeURIComponent(code),7000);
+ const item=u&&Array.isArray(u.items)&&u.items[0];
+ if(item&&(item.title||item.brand)){
+  const name=String(item.title||item.brand).trim();
+  const desc=[item.brand,item.category,item.description].filter(Boolean).join(" • ").slice(0,300);
+  const photo=(Array.isArray(item.images)&&item.images[0])||"";
+  return {name,category:barcodeCategory(name+" "+desc,"Other"),price:"",shop:"",photo,photos:photo?[photo]:[],shopType:"shop",desc,barcode:code,source:"UPCitemdb",external:true};
+ }
+ return null;
+}
 async function lookupBarcode(code){
  code=normBarcode(code);const box=$("barcodeBox");if(!box)return;
+ const seq=++_barcodeSeq;
  if(code.length<4){box.innerHTML="";window._barcodeFound=null;return}
- box.innerHTML='<p class="muted">🔎 Barcode check ho raha hai…</p>';
+ box.innerHTML='<p class="muted">🔎 Barcode check ho raha hai… pehle KHAN, phir free product database…</p>';
  let hit=products.find(p=>normBarcode(p.barcode)===code);
+ if(hit)hit={...hit,source:"KHAN catalog"};
  if(!hit){try{const r=await fetch(SUPABASE_URL+"/rest/v1/khan_products?select=id,name,category,price,stock,shop_name,photo_url,photo_urls,shop_type,description,barcode&category=neq.__deleted__&barcode=eq."+encodeURIComponent(code)+"&limit=5",{headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY}});
-  if(r.ok){const rows=await r.json();if(rows.length){const x=rows[0];hit={name:x.name,category:x.category,price:x.price,shop:x.shop_name,photo:x.photo_url||"",photos:Array.isArray(x.photo_urls)&&x.photo_urls.length?x.photo_urls:(x.photo_url?[x.photo_url]:[]),shopType:x.shop_type||"shop",desc:x.description||"",barcode:x.barcode}}}}
+  if(r.ok){const rows=await r.json();if(rows.length){const x=rows[0];hit={name:x.name,category:x.category,price:x.price,shop:x.shop_name,photo:x.photo_url||"",photos:Array.isArray(x.photo_urls)&&x.photo_urls.length?x.photo_urls:(x.photo_url?[x.photo_url]:[]),shopType:x.shop_type||"shop",desc:x.description||"",barcode:x.barcode,source:"KHAN catalog"}}}}
   catch(e){}}
+ if(seq!==_barcodeSeq)return;
+ if(!hit&&/^\d{8,14}$/.test(code))hit=await lookupPublicBarcode(code);
+ if(seq!==_barcodeSeq)return;
  if(hit){window._barcodeFound=hit;
-  box.innerHTML=`<div class="catcard"><div class="thumb">${hit.photo?`<img src="${hit.photo}" alt="">`:"🛍️"}</div><div class="grow"><b>✅ ${esc(hit.name)}</b><br><span class="muted">${esc(hit.category||"")} • ${rs(hit.price)} • ${esc(String(hit.shop||"").split(" — ")[0])}</span><div class="actions"><button class="btn" type="button" onclick="useBarcodeProduct()">Use this / یہ استعمال کریں</button></div></div></div>`;
+  const priceLine=hit.external?"Apni price aur stock check karke Publish karein":(rs(hit.price)+" • "+esc(String(hit.shop||"").split(" — ")[0]));
+  box.innerHTML=`<div class="catcard"><div class="thumb">${hit.photo?`<img src="${esc(hit.photo)}" alt="">`:"🛍️"}</div><div class="grow"><b>✅ ${esc(hit.name)}</b><br><span class="muted">${esc(hit.category||"")} • ${priceLine}</span><br><span class="muted">Source: ${esc(hit.source||"KHAN catalog")}</span><div class="actions"><button class="btn" type="button" onclick="useBarcodeProduct()">Use this / یہ استعمال کریں</button></div></div></div>`;
   useBarcodeProduct(true);
  }else{window._barcodeFound=null;
-  box.innerHTML='<p class="muted">🆕 Ye barcode pehli dafa hai — product ki detail likh kar Publish karein, barcode save ho jayega. Phir dusri dukaan scan karegi to sab khud aa jayega.</p>'}
+  box.innerHTML='<p class="muted">🆕 Ye barcode KHAN aur free database mein nahi mila — product ki detail khud likh kar Publish karein, barcode save ho jayega. Phir dusri dukaan scan karegi to sab khud aa jayega.</p>'}
 }
 window.useBarcodeProduct=silent=>{const g=window._barcodeFound;if(!g)return;
  $("pName").value=g.name;window._pTypeTouched=true;if($("pType"))$("pType").value=String(g.category||"").startsWith("Food")?"restaurant":"shop";syncProductTypeUI(g.category);
- $("pPrice").value=g.price;if($("pDesc"))$("pDesc").value=g.desc||"";
- setPhotoList(g.photos&&g.photos.length?g.photos:(g.photo?[g.photo]:[]));window._catalogKey=normName(g.name);commUpdate();
- if(!silent)toast("✅ "+g.name);else toast("✅ Barcode mil gaya — "+g.name)};
+ if(g.price)$("pPrice").value=g.price;
+ if($("pDesc"))$("pDesc").value=g.desc||"";
+ if(g.photos&&g.photos.length||g.photo)setPhotoList(g.photos&&g.photos.length?g.photos:[g.photo]);
+ window._catalogKey=normName(g.name);commUpdate();
+ if(g.external&&!$("pPrice").value)setTimeout(()=>{const p=$("pPrice");if(p)p.focus()},350);
+ toast(g.external?("✅ "+g.source+" se mil gaya — price/stock check karein"):("✅ Barcode mil gaya — "+g.name))};
 
 /* Barcode in product photo: auto-detect when seller takes/uploads a picture */
 let _zxingPromise=null,_zxingReader=null;
