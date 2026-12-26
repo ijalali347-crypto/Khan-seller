@@ -190,7 +190,7 @@ body.seller #installBar{background:linear-gradient(120deg,#067a6d,#0bb39b);borde
 <div><label data-i="stock">Stock</label><input id="pStock" type="number" inputmode="numeric" value="10"></div></div>
 <label>This product is / یہ سامان ہے</label><select id="pType"><option value="shop">🛍️ Shop product / دکان کا سامان</option><option value="restaurant">🍔 Restaurant food / ریستوران کا کھانا</option></select><label>Description / تفصیل (optional)</label><textarea id="pDesc" rows="2" placeholder="Product details: size, colour, quality… / سامان کی تفصیل: سائز، رنگ، کوالٹی…"></textarea><label>Product category / سامان کی قسم</label><select id="pCat"></select><p class="muted" id="pCatHint" style="margin:4px 0 8px">Har product ki apni category hai — ek hi dukaan mein shoes, kapray, cosmetics, sab kuch bech sakte hain. Category sirf is product ki hai, dukaan ki nahi.</p>
 <label data-i="shopname">Shop name</label><input id="pShop" value="Khan Shoes — Saddar, KPK">
-<label data-i="photo">Product photos (optional, up to 5 — first is main)</label><input id="pPhoto" type="file" accept="image/*" multiple><div style="background:#f0fdf4;border:2px solid #86efac;border-radius:16px;padding:11px 12px;margin:8px 0"><label style="display:flex;gap:9px;align-items:center;font-weight:900;margin:0"><input id="bgAuto" type="checkbox" checked style="width:22px;height:22px;flex:none"> ✨ Auto clean background + enhance / پس منظر صاف + تصویر بہتر</label><div class="row" style="margin-top:8px"><select id="bgMode" aria-label="Background"><option value="white">⬜ White background / سفید</option><option value="transparent">▦ Transparent / شفاف</option></select></div><p class="muted" style="margin:7px 0 0">Photo add karte hi background saaf, brightness / colour / sharpness behtar ho jayegi. Plain (ek rang) background par sab se acha result. Original photo bhi rahegi — har photo par ↩ Original dabaa kar wapas le sakte hain.</p><p class="muted" id="bgStatus" style="margin:5px 0 0;font-weight:800"></p></div><div id="photoGrid" class="photogrid"></div><img id="cropPrev" alt="">
+<label data-i="photo">Product photos (optional, up to 5 — first is main)</label><div class="row" style="gap:8px;margin:4px 0 6px"><button type="button" class="btn" style="flex:1;margin:0" onclick="document.getElementById('pCamera').click()">📷 Camera / کیمرہ</button><button type="button" class="btn" style="flex:1;margin:0;background:#0b7a3e" onclick="document.getElementById('pPhoto').click()">🖼️ Gallery / گیلری</button></div><p id="photoPickStatus" style="margin:2px 0 8px;font-weight:900;color:#065f46">📸 0/5 photos selected / منتخب</p><input id="pPhoto" type="file" accept="image/*" multiple style="display:none"><input id="pCamera" type="file" accept="image/*" capture="environment" style="display:none"><div style="background:#f0fdf4;border:2px solid #86efac;border-radius:16px;padding:11px 12px;margin:8px 0"><label style="display:flex;gap:9px;align-items:center;font-weight:900;margin:0"><input id="bgAuto" type="checkbox" checked style="width:22px;height:22px;flex:none"> ✨ Auto clean background + enhance / پس منظر صاف + تصویر بہتر</label><div class="row" style="margin-top:8px"><select id="bgMode" aria-label="Background"><option value="white">⬜ White background / سفید</option><option value="transparent">▦ Transparent / شفاف</option></select></div><p class="muted" style="margin:7px 0 0">Photo add karte hi background saaf, brightness / colour / sharpness behtar ho jayegi. Plain (ek rang) background par sab se acha result. Original photo bhi rahegi — har photo par ↩ Original dabaa kar wapas le sakte hain.</p><p class="muted" id="bgStatus" style="margin:5px 0 0;font-weight:800"></p></div><div id="photoGrid" class="photogrid"></div><img id="cropPrev" alt="">
 <div class="comm" id="commBox"></div>
 <label><span data-i="appFee">App fee (5%)</span>: <b id="commVal">5%</b></label><input id="commRate" type="hidden" value="5">
 <p class="muted" data-i="commnote">Commission is shown only to you, the shop owner. Customers never see it.</p>
@@ -200,7 +200,7 @@ body.seller #installBar{background:linear-gradient(120deg,#067a6d,#0bb39b);borde
 <div class="panel"><h3 data-i="pastOrders">Past Orders</h3><div id="shopPast" class="muted"></div></div>
 
 </div></section>
-<p class="muted" style="text-align:center">KHAN Seller Account v19 • Shopping Store KPK • <span id="netState"></span></p>
+<p class="muted" style="text-align:center">KHAN Seller Account v20 • Shopping Store KPK • <span id="netState"></span></p>
 </div>
 
 <nav><button class="on" id="navHome">🏠<br><span data-i="home">Home</span></button><button id="navCats">▦<br><span data-i="categories">Categories</span></button><button id="navCart" aria-label="Cart">🛍️<span class="n" id="cartN">0</span><small data-i="cart">Cart</small></button><button id="navOrders">📦<br><span data-i="orders">Orders</span></button><button id="navProfile">👤<br><span data-i="profile">Profile</span></button></nav>
@@ -326,12 +326,20 @@ let cropData="";
 let photoList=[];let photoMeta=[];
 function prodPhotos(p){let a=[];try{a=Array.isArray(p&&p.photos)?p.photos:(typeof (p&&p.photos)==="string"?JSON.parse(p.photos||"[]"):[])}catch(e){a=[]}a=(a||[]).filter(x=>typeof x==="string"&&x);if(p&&p.photo)a=[p.photo,...a.filter(x=>x!==p.photo)];return [...new Set(a)].slice(0,5)}
 function setPhotoList(a){const oldMeta=photoMeta.slice();photoList=[...new Set((a||[]).filter(x=>typeof x==="string"&&x))].slice(0,5);photoMeta=photoList.map(src=>oldMeta.find(m=>m&&(m.clean===src||m.orig===src))||{orig:src,clean:"",mode:"orig"});cropData=photoList[0]||"";renderPhotoGrid()}
-window.renderPhotoGrid=()=>{const g=$("photoGrid");if(!g)return;const cp=$("cropPrev");if(cp)cp.style.display="none";
+window.renderPhotoGrid=()=>{const ps=$("photoPickStatus");if(ps)ps.textContent="📸 "+photoList.length+"/5 photos selected / منتخب"+(photoList.length?" ✅":"");const g=$("photoGrid");if(!g)return;const cp=$("cropPrev");if(cp)cp.style.display="none";
  g.innerHTML=photoList.map((src,i)=>{const mt=photoMeta[i]||{};return `<div class="photocell ${i===0?"main":""}"><img class="${String(src).startsWith("data:image/png")?"checker":""}" src="${src}" alt="">${i===0?`<span class="mainbadge">⭐ ${T[lang].mainPhoto}</span>`:""}<div class="pbtns"><button type="button" onclick="movePhotoAt(${i},-1)" aria-label="Move left">◀</button><button type="button" onclick="makeMainPhoto(${i})" aria-label="Make main">⭐</button><button type="button" onclick="movePhotoAt(${i},1)" aria-label="Move right">▶</button><button type="button" class="del" onclick="removePhotoAt(${i})" aria-label="Remove">✕</button></div><div class="bgbtns">${mt.clean?`<button type="button" class="${mt.mode==="clean"?"orig":""}" onclick="togglePhotoBg(${i})">${mt.mode==="clean"?"↩ Original":"✨ Clean"}</button>`:`<button type="button" onclick="cleanPhotoAt(${i})">✨ Clean BG</button>`}<button type="button" onclick="comparePhoto(${i})">👁 Before/After</button></div></div>`}).join("")+(photoList.length?`<p class="muted" style="grid-column:1/-1;margin:0">${photoList.length}/5 • ${T[lang].photosHint}</p>`:"")};
 window.removePhotoAt=i=>{photoList.splice(i,1);photoMeta.splice(i,1);setPhotoList(photoList)};
 window.movePhotoAt=(i,d)=>{const j=i+d;if(j<0||j>=photoList.length)return;[photoList[i],photoList[j]]=[photoList[j],photoList[i]];[photoMeta[i],photoMeta[j]]=[photoMeta[j],photoMeta[i]];setPhotoList(photoList)};
 window.makeMainPhoto=i=>{const[x]=photoList.splice(i,1);photoList.unshift(x);const[m]=photoMeta.splice(i,1);photoMeta.unshift(m);setPhotoList(photoList)};
-function cropFile(f){return new Promise(res=>{const img=new Image();img.onload=()=>{try{const s=Math.min(img.width,img.height),c=document.createElement("canvas");c.width=c.height=640;c.getContext("2d").drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,640,640);res(c.toDataURL(photo.startsWith("data:image/png")?"image/png":"image/jpeg",.8))}catch(e){res("")}URL.revokeObjectURL(img.src)};img.onerror=()=>res("");img.src=URL.createObjectURL(f)})}
+function cropFile(f){return new Promise(res=>{let done=false;const fin=v=>{if(!done){done=true;res(v||"")}};
+ const draw=img=>{try{const w=img.naturalWidth||img.width,h=img.naturalHeight||img.height;if(!w||!h)return fin("");
+  const s=Math.min(w,h),c=document.createElement("canvas");c.width=c.height=640;
+  c.getContext("2d").drawImage(img,(w-s)/2,(h-s)/2,s,s,0,0,640,640);
+  fin(c.toDataURL(/png/i.test(f.type||"")?"image/png":"image/jpeg",.82))}catch(e){fin("")}};
+ const viaReader=()=>{try{const r=new FileReader();r.onload=()=>{const i2=new Image();i2.onload=()=>draw(i2);i2.onerror=()=>fin("");i2.src=r.result};r.onerror=()=>fin("");r.readAsDataURL(f)}catch(e){fin("")}};
+ try{const url=URL.createObjectURL(f),img=new Image();
+  img.onload=()=>{draw(img);setTimeout(()=>URL.revokeObjectURL(url),500)};
+  img.onerror=()=>{URL.revokeObjectURL(url);viaReader()};img.src=url}catch(e){viaReader()}})}
 
 /* ===== v19/v58: auto clean background + enhance (free, in-browser, no upload) ===== */
 function bgStatus(t){const e=$("bgStatus");if(e)e.textContent=t||""}
@@ -854,15 +862,28 @@ syncProductTypeUI();if($("pType"))$("pType").onchange=()=>{window._pTypeTouched=
 function commUpdate(){const price=+$("pPrice").value||0,rate=APP_FEE_RATE;$("commVal").textContent=rate+"%";
  const comm=Math.round(price*rate/100);$("commBox").innerHTML=price?`🔒 <b>${T[lang].appFee}:</b> ${rs(price)} − ${rs(comm)} = <b>${T[lang].youReceive} ${rs(price-comm)}</b><br><span class="muted">Rs 50 / Rs 1,000 • Rs 100 / Rs 2,000 — ${T[lang].commnote}</span>`:`🔒 ${T[lang].appFee} — Rs 50 / Rs 1,000. ${T[lang].commnote}`}
 $("pPrice").oninput=commUpdate;let catTimer;$("pName").oninput=()=>{clearTimeout(catTimer);catTimer=setTimeout(renderCatalog,250)};
-$("pPhoto").onchange=async e=>{const files=[...(e.target.files||[])];if(!files.length)return;const room=5-photoList.length;if(room<=0){toast(T[lang].photoMax);e.target.value="";return}const picked=files.slice(0,room);const out=[];let cleaned=0;const auto=!$("bgAuto")||$("bgAuto").checked,mode=($("bgMode")||{}).value||"white";
- for(let fi=0;fi<picked.length;fi++){const d=await cropFile(picked[fi]);if(!d)continue;
+async function handlePickedPhotos(input){const files=[...((input&&input.files)||[])];if(input)input.value="";
+ if(!files.length)return;const room=5-photoList.length;
+ if(room<=0){toast(T[lang].photoMax);return}
+ const picked=files.slice(0,room),auto=!$("bgAuto")||$("bgAuto").checked,mode=($("bgMode")||{}).value||"white";
+ const ps=$("photoPickStatus");if(ps)ps.textContent="⏳ "+picked.length+" photo selected — preview ban raha hai…";
+ let added=0,cleaned=0;
+ for(let fi=0;fi<picked.length;fi++){const d=await cropFile(picked[fi]);
+  if(!d)continue;
+  photoMeta.push({orig:d,clean:"",mode:"orig"});setPhotoList([...photoList,d]);added++;
+  const grid=$("photoGrid");if(grid)grid.scrollIntoView({behavior:"smooth",block:"nearest"});
   if(auto){bgStatus("✨ Photo "+(fi+1)+"/"+picked.length+" — background saaf + enhance ho raha hai…");
-   try{const r=await cleanBgPhoto(d,mode);photoMeta.push({orig:d,clean:r.src,mode:"clean"});out.push(r.src);if(r.removed)cleaned++}
-   catch(err){photoMeta.push({orig:d,clean:"",mode:"orig"});out.push(d)}}
-  else{photoMeta.push({orig:d,clean:"",mode:"orig"});out.push(d)}}
- setPhotoList([...photoList,...out]);e.target.value="";
+   try{const r=await cleanBgPhoto(d,mode);const idx=photoList.indexOf(d);
+    if(idx>=0&&r.src&&r.src!==d){photoMeta[idx]={orig:d,clean:r.src,mode:"clean"};
+     const nl=photoList.slice();nl[idx]=r.src;setPhotoList(nl);if(r.removed)cleaned++}}
+   catch(err){}}}
+ if(!added){if(ps)ps.textContent="⚠️ Photo nahi khuli — doosri photo try karein (JPG/PNG). "+photoList.length+"/5 selected";
+  toast("⚠️ Photo nahi khuli — JPG/PNG photo try karein");return}
  bgStatus(auto?(cleaned?"✨ "+cleaned+" photo background saaf ✅ Har photo par ↩ Original se purani photo wapas.":"✨ Photo enhance ho gayi ✅ Background ke liye plain (ek rang) background par photo lein."):"");
- await detectBarcodeFromPhotos(picked);toast("📸 "+photoList.length+"/5 ✅"+(cleaned?" ✨":"")+(files.length>room?" • "+T[lang].photoMax:""))};
+ await detectBarcodeFromPhotos(picked);
+ toast("📸 "+photoList.length+"/5 ✅"+(cleaned?" ✨":"")+(files.length>room?" • "+T[lang].photoMax:""))}
+$("pPhoto").onchange=e=>handlePickedPhotos(e.target);
+$("pCamera").onchange=e=>handlePickedPhotos(e.target);
 let editingId="";
 window.editProduct=id=>{const p=products.find(x=>x.id===id);if(!p)return;editingId=id;$("pName").value=p.name;$("pPrice").value=p.price;$("pStock").value=p.stock||0;window._pTypeTouched=true;if($("pType"))$("pType").value=String(p.category||"").startsWith("Food")?"restaurant":"shop";syncProductTypeUI(p.category);if($("pDesc"))$("pDesc").value=p.desc||"";$("pShop").value=p.shop;if($("pBarcode"))$("pBarcode").value=p.barcode||"";$("addBtn").textContent=T[lang].updateProduct;setPhotoList(prodPhotos(p));commUpdate();$("pName").scrollIntoView({behavior:"smooth"});toast("✏️ "+p.name)};
 window.editPhotoOnly=id=>{editProduct(id);setTimeout(()=>{try{$("pPhoto").click()}catch(e){}},350)};
