@@ -112,6 +112,7 @@ body.seller .wrap{padding-bottom:28px}
 .galdots i{width:8px;height:8px;border-radius:50%;background:#c9dccd;display:block}
 .galdots i.on{background:#0b7a3e;width:20px;border-radius:999px}
 .galcount{position:absolute;top:10px;inset-inline-end:10px;background:rgba(0,0,0,.55);color:#fff;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:900}
+.photocell img.checker{background:repeating-conic-gradient(#e5e7eb 0 25%,#fff 0 50%) 0 0/16px 16px}.photocell .bgbtns{display:flex;gap:4px;padding:0 5px 5px}.photocell .bgbtns button{flex:1;border:0;border-radius:9px;padding:6px 2px;background:#dcfce7;color:#065f46;font-weight:900;cursor:pointer;font-size:11px}.photocell .bgbtns button.orig{background:#fef3c7;color:#92400e}.bgcompare{display:grid;grid-template-columns:1fr 1fr;gap:10px}.bgcompare figure{margin:0}.bgcompare img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px;background:repeating-conic-gradient(#e5e7eb 0 25%,#fff 0 50%) 0 0/16px 16px}.bgcompare figcaption{text-align:center;font-weight:900;margin-top:5px}
 .photocount{position:absolute;bottom:8px;inset-inline-end:8px;background:rgba(0,0,0,.55);color:#fff;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:900}
 .card .ph{position:relative}
 
@@ -189,7 +190,7 @@ body.seller #installBar{background:linear-gradient(120deg,#067a6d,#0bb39b);borde
 <div><label data-i="stock">Stock</label><input id="pStock" type="number" inputmode="numeric" value="10"></div></div>
 <label>This product is / یہ سامان ہے</label><select id="pType"><option value="shop">🛍️ Shop product / دکان کا سامان</option><option value="restaurant">🍔 Restaurant food / ریستوران کا کھانا</option></select><label>Description / تفصیل (optional)</label><textarea id="pDesc" rows="2" placeholder="Product details: size, colour, quality… / سامان کی تفصیل: سائز، رنگ، کوالٹی…"></textarea><label>Product category / سامان کی قسم</label><select id="pCat"></select><p class="muted" id="pCatHint" style="margin:4px 0 8px">Har product ki apni category hai — ek hi dukaan mein shoes, kapray, cosmetics, sab kuch bech sakte hain. Category sirf is product ki hai, dukaan ki nahi.</p>
 <label data-i="shopname">Shop name</label><input id="pShop" value="Khan Shoes — Saddar, KPK">
-<label data-i="photo">Product photos (optional, up to 5 — first is main)</label><input id="pPhoto" type="file" accept="image/*" multiple><div id="photoGrid" class="photogrid"></div><img id="cropPrev" alt="">
+<label data-i="photo">Product photos (optional, up to 5 — first is main)</label><input id="pPhoto" type="file" accept="image/*" multiple><div style="background:#f0fdf4;border:2px solid #86efac;border-radius:16px;padding:11px 12px;margin:8px 0"><label style="display:flex;gap:9px;align-items:center;font-weight:900;margin:0"><input id="bgAuto" type="checkbox" checked style="width:22px;height:22px;flex:none"> ✨ Auto clean background + enhance / پس منظر صاف + تصویر بہتر</label><div class="row" style="margin-top:8px"><select id="bgMode" aria-label="Background"><option value="white">⬜ White background / سفید</option><option value="transparent">▦ Transparent / شفاف</option></select></div><p class="muted" style="margin:7px 0 0">Photo add karte hi background saaf, brightness / colour / sharpness behtar ho jayegi. Plain (ek rang) background par sab se acha result. Original photo bhi rahegi — har photo par ↩ Original dabaa kar wapas le sakte hain.</p><p class="muted" id="bgStatus" style="margin:5px 0 0;font-weight:800"></p></div><div id="photoGrid" class="photogrid"></div><img id="cropPrev" alt="">
 <div class="comm" id="commBox"></div>
 <label><span data-i="appFee">App fee (5%)</span>: <b id="commVal">5%</b></label><input id="commRate" type="hidden" value="5">
 <p class="muted" data-i="commnote">Commission is shown only to you, the shop owner. Customers never see it.</p>
@@ -199,7 +200,7 @@ body.seller #installBar{background:linear-gradient(120deg,#067a6d,#0bb39b);borde
 <div class="panel"><h3 data-i="pastOrders">Past Orders</h3><div id="shopPast" class="muted"></div></div>
 
 </div></section>
-<p class="muted" style="text-align:center">KHAN Seller Account v18 • Shopping Store KPK • <span id="netState"></span></p>
+<p class="muted" style="text-align:center">KHAN Seller Account v19 • Shopping Store KPK • <span id="netState"></span></p>
 </div>
 
 <nav><button class="on" id="navHome">🏠<br><span data-i="home">Home</span></button><button id="navCats">▦<br><span data-i="categories">Categories</span></button><button id="navCart" aria-label="Cart">🛍️<span class="n" id="cartN">0</span><small data-i="cart">Cart</small></button><button id="navOrders">📦<br><span data-i="orders">Orders</span></button><button id="navProfile">👤<br><span data-i="profile">Profile</span></button></nav>
@@ -322,15 +323,101 @@ window.submitReturn=i=>{const o=orders[i];o.returnReason=$("retReason").value;o.
 window.buyAgainRaw=i=>{orders[i].items.forEach(x=>{const p=products.find(y=>y.name===x.name);if(p)cart[p.id]=(cart[p.id]||0)+x.qty});localStorage.setItem("khanCart",JSON.stringify(cart));render();showCart()};
 let cropData="";
 /* multi photos: up to 5, first is main, optional */
-let photoList=[];
+let photoList=[];let photoMeta=[];
 function prodPhotos(p){let a=[];try{a=Array.isArray(p&&p.photos)?p.photos:(typeof (p&&p.photos)==="string"?JSON.parse(p.photos||"[]"):[])}catch(e){a=[]}a=(a||[]).filter(x=>typeof x==="string"&&x);if(p&&p.photo)a=[p.photo,...a.filter(x=>x!==p.photo)];return [...new Set(a)].slice(0,5)}
-function setPhotoList(a){photoList=[...new Set((a||[]).filter(x=>typeof x==="string"&&x))].slice(0,5);cropData=photoList[0]||"";renderPhotoGrid()}
+function setPhotoList(a){const oldMeta=photoMeta.slice();photoList=[...new Set((a||[]).filter(x=>typeof x==="string"&&x))].slice(0,5);photoMeta=photoList.map(src=>oldMeta.find(m=>m&&(m.clean===src||m.orig===src))||{orig:src,clean:"",mode:"orig"});cropData=photoList[0]||"";renderPhotoGrid()}
 window.renderPhotoGrid=()=>{const g=$("photoGrid");if(!g)return;const cp=$("cropPrev");if(cp)cp.style.display="none";
- g.innerHTML=photoList.map((src,i)=>`<div class="photocell ${i===0?"main":""}"><img src="${src}" alt="">${i===0?`<span class="mainbadge">⭐ ${T[lang].mainPhoto}</span>`:""}<div class="pbtns"><button type="button" onclick="movePhotoAt(${i},-1)" aria-label="Move left">◀</button><button type="button" onclick="makeMainPhoto(${i})" aria-label="Make main">⭐</button><button type="button" onclick="movePhotoAt(${i},1)" aria-label="Move right">▶</button><button type="button" class="del" onclick="removePhotoAt(${i})" aria-label="Remove">✕</button></div></div>`).join("")+(photoList.length?`<p class="muted" style="grid-column:1/-1;margin:0">${photoList.length}/5 • ${T[lang].photosHint}</p>`:"")};
-window.removePhotoAt=i=>{photoList.splice(i,1);setPhotoList(photoList)};
-window.movePhotoAt=(i,d)=>{const j=i+d;if(j<0||j>=photoList.length)return;[photoList[i],photoList[j]]=[photoList[j],photoList[i]];setPhotoList(photoList)};
-window.makeMainPhoto=i=>{const[x]=photoList.splice(i,1);photoList.unshift(x);setPhotoList(photoList)};
-function cropFile(f){return new Promise(res=>{const img=new Image();img.onload=()=>{try{const s=Math.min(img.width,img.height),c=document.createElement("canvas");c.width=c.height=640;c.getContext("2d").drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,640,640);res(c.toDataURL("image/jpeg",.72))}catch(e){res("")}URL.revokeObjectURL(img.src)};img.onerror=()=>res("");img.src=URL.createObjectURL(f)})}
+ g.innerHTML=photoList.map((src,i)=>{const mt=photoMeta[i]||{};return `<div class="photocell ${i===0?"main":""}"><img class="${String(src).startsWith("data:image/png")?"checker":""}" src="${src}" alt="">${i===0?`<span class="mainbadge">⭐ ${T[lang].mainPhoto}</span>`:""}<div class="pbtns"><button type="button" onclick="movePhotoAt(${i},-1)" aria-label="Move left">◀</button><button type="button" onclick="makeMainPhoto(${i})" aria-label="Make main">⭐</button><button type="button" onclick="movePhotoAt(${i},1)" aria-label="Move right">▶</button><button type="button" class="del" onclick="removePhotoAt(${i})" aria-label="Remove">✕</button></div><div class="bgbtns">${mt.clean?`<button type="button" class="${mt.mode==="clean"?"orig":""}" onclick="togglePhotoBg(${i})">${mt.mode==="clean"?"↩ Original":"✨ Clean"}</button>`:`<button type="button" onclick="cleanPhotoAt(${i})">✨ Clean BG</button>`}<button type="button" onclick="comparePhoto(${i})">👁 Before/After</button></div></div>`}).join("")+(photoList.length?`<p class="muted" style="grid-column:1/-1;margin:0">${photoList.length}/5 • ${T[lang].photosHint}</p>`:"")};
+window.removePhotoAt=i=>{photoList.splice(i,1);photoMeta.splice(i,1);setPhotoList(photoList)};
+window.movePhotoAt=(i,d)=>{const j=i+d;if(j<0||j>=photoList.length)return;[photoList[i],photoList[j]]=[photoList[j],photoList[i]];[photoMeta[i],photoMeta[j]]=[photoMeta[j],photoMeta[i]];setPhotoList(photoList)};
+window.makeMainPhoto=i=>{const[x]=photoList.splice(i,1);photoList.unshift(x);const[m]=photoMeta.splice(i,1);photoMeta.unshift(m);setPhotoList(photoList)};
+function cropFile(f){return new Promise(res=>{const img=new Image();img.onload=()=>{try{const s=Math.min(img.width,img.height),c=document.createElement("canvas");c.width=c.height=640;c.getContext("2d").drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,640,640);res(c.toDataURL(photo.startsWith("data:image/png")?"image/png":"image/jpeg",.8))}catch(e){res("")}URL.revokeObjectURL(img.src)};img.onerror=()=>res("");img.src=URL.createObjectURL(f)})}
+
+/* ===== v19/v58: auto clean background + enhance (free, in-browser, no upload) ===== */
+function bgStatus(t){const e=$("bgStatus");if(e)e.textContent=t||""}
+/*BGSTART*/
+function cleanMask(px,w,h){
+ const n=w*h,dist=(i,r,g,b)=>{const dr=px[i]-r,dg=px[i+1]-g,db=px[i+2]-b;return Math.sqrt(dr*dr+dg*dg+db*db)};
+ const rs=[],gs=[],bs=[];
+ for(let x=0;x<w;x+=4){for(const y of[0,1,h-2,h-1]){const i=(y*w+x)*4;rs.push(px[i]);gs.push(px[i+1]);bs.push(px[i+2])}}
+ for(let y=0;y<h;y+=4){for(const x of[0,1,w-2,w-1]){const i=(y*w+x)*4;rs.push(px[i]);gs.push(px[i+1]);bs.push(px[i+2])}}
+ const med=a=>{a.sort((p,q)=>p-q);return a[a.length>>1]},mr=med(rs),mg=med(gs),mb=med(bs);
+ let dev=0,cnt=0;for(let x=0;x<w;x+=8){for(const y of[0,h-1]){dev+=dist((y*w+x)*4,mr,mg,mb);cnt++}}
+ dev/=Math.max(1,cnt);
+ const base=Math.max(42,Math.min(105,42+dev*1.15));
+ const removed=new Uint8Array(n),q=new Int32Array(n);let qh=0,qt=0;
+ const seed=p=>{if(!removed[p]&&dist(p*4,mr,mg,mb)<base*1.45){removed[p]=1;q[qt++]=p}};
+ for(let x=0;x<w;x++){seed(x);seed((h-1)*w+x)}for(let y=0;y<h;y++){seed(y*w);seed(y*w+w-1)}
+ while(qh<qt){const p=q[qh++],x=p%w,y=(p/w)|0,pi=p*4;
+  const nb=[x>0?p-1:-1,x<w-1?p+1:-1,y>0?p-w:-1,y<h-1?p+w:-1];
+  for(const m of nb){if(m<0||removed[m])continue;const mi=m*4;
+   if(dist(mi,mr,mg,mb)<base||(dist(mi,px[pi],px[pi+1],px[pi+2])<26&&dist(mi,mr,mg,mb)<base+75)){removed[m]=1;q[qt++]=m}}}
+ let borderKept=0,borderTot=0;for(let x=0;x<w;x++){borderTot+=2;if(!removed[x])borderKept++;if(!removed[(h-1)*w+x])borderKept++}for(let y=0;y<h;y++){borderTot+=2;if(!removed[y*w])borderKept++;if(!removed[y*w+w-1])borderKept++}
+ if(borderKept/borderTot>0.4)return null; /* busy background: enhance only, no bad cut-out */
+ let rem=0;for(let i=0;i<n;i++)rem+=removed[i];
+ const frac=rem/n;if(frac<0.02||frac>0.93)return null;
+ /* drop small kept islands (noise/shadow bits), keep real product parts */
+ const seen=new Uint8Array(n),comps=[];
+ for(let s=0;s<n;s++){if(removed[s]||seen[s])continue;const stack=[s];seen[s]=1;const comp=[];
+  while(stack.length){const p=stack.pop();comp.push(p);const x=p%w,y=(p/w)|0;
+   const nb=[x>0?p-1:-1,x<w-1?p+1:-1,y>0?p-w:-1,y<h-1?p+w:-1];
+   for(const m of nb)if(m>=0&&!removed[m]&&!seen[m]){seen[m]=1;stack.push(m)}}
+  comps.push(comp)}
+ comps.sort((a,b)=>b.length-a.length);
+ const keepMin=Math.max(180,(comps[0]?comps[0].length:0)*0.02);
+ for(const c of comps)if(c.length<keepMin)for(const p of c)removed[p]=1;
+ let x0=w,y0=h,x1=-1,y1=-1,kept=0;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(!removed[y*w+x]){kept++;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+ if(kept<n*0.03||x1<0)return null;
+ if(x1-x0>w*0.97&&y1-y0>h*0.97)return null; /* kept bits everywhere = busy bg */
+ return{removed,bbox:{x0,y0,x1,y1},frac};
+}
+/*BGEND*/
+function loadImg(src){return new Promise((res,rej)=>{const img=new Image();if(/^https?:/.test(src))img.crossOrigin="anonymous";img.onload=()=>res(img);img.onerror=rej;img.src=src})}
+function sharpenCanvas(c,amt){try{const x=c.getContext("2d"),w=c.width,h=c.height,src=x.getImageData(0,0,w,h),out=x.createImageData(w,h),d=src.data,o=out.data;
+ for(let j=0;j<h;j++)for(let i=0;i<w;i++){const p=(j*w+i)*4;
+  if(i===0||j===0||i===w-1||j===h-1){o[p]=d[p];o[p+1]=d[p+1];o[p+2]=d[p+2];o[p+3]=d[p+3];continue}
+  for(let k=0;k<3;k++){const v=d[p+k]*(1+4*amt)-amt*(d[p-4+k]+d[p+4+k]+d[p-w*4+k]+d[p+w*4+k]);o[p+k]=v<0?0:v>255?255:v}
+  o[p+3]=d[p+3]}
+ x.putImageData(out,0,0)}catch(e){}return c}
+async function cleanBgPhoto(src,mode){
+ const img=await loadImg(src),S=640,c=document.createElement("canvas");c.width=c.height=S;
+ const cx=c.getContext("2d"),s=Math.min(img.width,img.height);
+ cx.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,S,S);
+ const px=cx.getImageData(0,0,S,S).data,m=cleanMask(px,S,S);
+ const prod=document.createElement("canvas");prod.width=prod.height=S;const pctx=prod.getContext("2d");
+ /* auto enhance: brightness, contrast, colour — product only, white stays white */
+ pctx.filter="brightness(1.06) contrast(1.10) saturate(1.16)";
+ pctx.drawImage(c,0,0);pctx.filter="none";
+ if(!m){sharpenCanvas(prod,0.22);return{src:prod.toDataURL("image/jpeg",.85),removed:false}}
+ const mask=document.createElement("canvas");mask.width=mask.height=S;const mx=mask.getContext("2d"),md=mx.createImageData(S,S);
+ for(let i=0;i<S*S;i++){const a=m.removed[i]?0:255;md.data[i*4]=md.data[i*4+1]=md.data[i*4+2]=255;md.data[i*4+3]=a}
+ mx.putImageData(md,0,0);
+ const soft=document.createElement("canvas");soft.width=soft.height=S;const sx=soft.getContext("2d");
+ try{sx.filter="blur(1px)"}catch(e){}sx.drawImage(mask,0,0);
+ pctx.globalCompositeOperation="destination-in";pctx.drawImage(soft,0,0);pctx.globalCompositeOperation="source-over";
+ sharpenCanvas(prod,0.22);
+ const out=document.createElement("canvas");out.width=out.height=S;const ox=out.getContext("2d");
+ if(mode!=="transparent"){ox.fillStyle="#ffffff";ox.fillRect(0,0,S,S)}
+ const b=m.bbox,bw=b.x1-b.x0+1,bh=b.y1-b.y0+1,sc=Math.min(552/bw,552/bh),dw=bw*sc,dh=bh*sc;
+ if(mode!=="transparent"){ox.save();ox.shadowColor="rgba(0,0,0,.16)";ox.shadowBlur=18;ox.shadowOffsetY=8;
+  ox.drawImage(prod,b.x0,b.y0,bw,bh,(S-dw)/2,(S-dh)/2,dw,dh);ox.restore()}
+ ox.drawImage(prod,b.x0,b.y0,bw,bh,(S-dw)/2,(S-dh)/2,dw,dh);
+ return{src:out.toDataURL(mode==="transparent"?"image/png":"image/jpeg",.87),removed:true};
+}
+window.togglePhotoBg=i=>{const mt=photoMeta[i];if(!mt||!mt.clean)return;
+ if(mt.mode==="clean"){photoList[i]=mt.orig;mt.mode="orig"}else{photoList[i]=mt.clean;mt.mode="clean"}
+ cropData=photoList[0]||"";renderPhotoGrid()};
+window.cleanPhotoAt=async i=>{const mt=photoMeta[i]||{orig:photoList[i],clean:"",mode:"orig"};photoMeta[i]=mt;
+ bgStatus("✨ Background saaf ho raha hai… / پس منظر صاف ہو رہا ہے…");
+ try{const r=await cleanBgPhoto(mt.orig,($("bgMode")||{}).value||"white");
+  mt.clean=r.src;mt.mode="clean";photoList[i]=r.src;cropData=photoList[0]||"";renderPhotoGrid();
+  bgStatus(r.removed?"✨ Background saaf ✅ Original bhi mehfooz hai.":"✨ Photo enhance ho gayi ✅ Background saaf nahi hua — plain background par photo lein.");
+  toast(r.removed?"✨ Background saaf ✅":"✨ Enhance ✅")}
+ catch(e){bgStatus("⚠️ Is photo ka background saaf nahi hua. Original photo waisi hi hai.");toast("⚠️ Background saaf nahi hua")}};
+window.comparePhoto=i=>{const mt=photoMeta[i];if(!mt)return;
+ openSheet("📸 Before / After — پہلے / بعد",`<div class="bgcompare"><figure><img src="${mt.orig}" alt=""><figcaption>Original</figcaption></figure><figure><img src="${mt.clean||mt.orig}" alt=""><figcaption>${mt.clean?"✨ Clean":"Clean nahi hua"}</figcaption></figure></div><div style="height:12px"></div>${mt.clean?`<button class="btn" onclick="togglePhotoBg(${i});closeSheet()">${mt.mode==="clean"?"↩ Original rakhein":"✨ Clean rakhein"}</button>`:`<button class="btn" onclick="closeSheet();cleanPhotoAt(${i})">✨ Background saaf karein</button>`}`)};
+
 window.galDots=el=>{const i=Math.round(el.scrollLeft/Math.max(1,el.clientWidth));const dots=el.parentElement.querySelectorAll(".galdots i");dots.forEach((d,j)=>d.classList.toggle("on",j===Math.abs(i)))};
 function galleryHtml(p){const a=prodPhotos(p);if(!a.length)return `<div class="ph" style="border-radius:16px">${p.emoji||"🛍️"}</div>`;if(a.length===1)return `<div class="ph" style="border-radius:16px"><img src="${a[0]}" alt=""></div>`;
  return `<div class="gallery"><div class="galtrack" onscroll="galDots(this)">${a.map(src=>`<img src="${src}" alt="">`).join("")}</div><span class="galcount">📸 1/${a.length} • ${T[lang].swipePhotos}</span><div class="galdots">${a.map((_,i)=>`<i class="${i===0?"on":""}"></i>`).join("")}</div></div>`}
@@ -767,7 +854,15 @@ syncProductTypeUI();if($("pType"))$("pType").onchange=()=>{window._pTypeTouched=
 function commUpdate(){const price=+$("pPrice").value||0,rate=APP_FEE_RATE;$("commVal").textContent=rate+"%";
  const comm=Math.round(price*rate/100);$("commBox").innerHTML=price?`🔒 <b>${T[lang].appFee}:</b> ${rs(price)} − ${rs(comm)} = <b>${T[lang].youReceive} ${rs(price-comm)}</b><br><span class="muted">Rs 50 / Rs 1,000 • Rs 100 / Rs 2,000 — ${T[lang].commnote}</span>`:`🔒 ${T[lang].appFee} — Rs 50 / Rs 1,000. ${T[lang].commnote}`}
 $("pPrice").oninput=commUpdate;let catTimer;$("pName").oninput=()=>{clearTimeout(catTimer);catTimer=setTimeout(renderCatalog,250)};
-$("pPhoto").onchange=async e=>{const files=[...(e.target.files||[])];if(!files.length)return;const room=5-photoList.length;if(room<=0){toast(T[lang].photoMax);e.target.value="";return}const picked=files.slice(0,room);const out=[];for(const f of picked){const d=await cropFile(f);if(d)out.push(d)}setPhotoList([...photoList,...out]);e.target.value="";await detectBarcodeFromPhotos(picked);toast("📸 "+photoList.length+"/5 ✅"+(files.length>room?" • "+T[lang].photoMax:""))};
+$("pPhoto").onchange=async e=>{const files=[...(e.target.files||[])];if(!files.length)return;const room=5-photoList.length;if(room<=0){toast(T[lang].photoMax);e.target.value="";return}const picked=files.slice(0,room);const out=[];let cleaned=0;const auto=!$("bgAuto")||$("bgAuto").checked,mode=($("bgMode")||{}).value||"white";
+ for(let fi=0;fi<picked.length;fi++){const d=await cropFile(picked[fi]);if(!d)continue;
+  if(auto){bgStatus("✨ Photo "+(fi+1)+"/"+picked.length+" — background saaf + enhance ho raha hai…");
+   try{const r=await cleanBgPhoto(d,mode);photoMeta.push({orig:d,clean:r.src,mode:"clean"});out.push(r.src);if(r.removed)cleaned++}
+   catch(err){photoMeta.push({orig:d,clean:"",mode:"orig"});out.push(d)}}
+  else{photoMeta.push({orig:d,clean:"",mode:"orig"});out.push(d)}}
+ setPhotoList([...photoList,...out]);e.target.value="";
+ bgStatus(auto?(cleaned?"✨ "+cleaned+" photo background saaf ✅ Har photo par ↩ Original se purani photo wapas.":"✨ Photo enhance ho gayi ✅ Background ke liye plain (ek rang) background par photo lein."):"");
+ await detectBarcodeFromPhotos(picked);toast("📸 "+photoList.length+"/5 ✅"+(cleaned?" ✨":"")+(files.length>room?" • "+T[lang].photoMax:""))};
 let editingId="";
 window.editProduct=id=>{const p=products.find(x=>x.id===id);if(!p)return;editingId=id;$("pName").value=p.name;$("pPrice").value=p.price;$("pStock").value=p.stock||0;window._pTypeTouched=true;if($("pType"))$("pType").value=String(p.category||"").startsWith("Food")?"restaurant":"shop";syncProductTypeUI(p.category);if($("pDesc"))$("pDesc").value=p.desc||"";$("pShop").value=p.shop;if($("pBarcode"))$("pBarcode").value=p.barcode||"";$("addBtn").textContent=T[lang].updateProduct;setPhotoList(prodPhotos(p));commUpdate();$("pName").scrollIntoView({behavior:"smooth"});toast("✏️ "+p.name)};
 window.editPhotoOnly=id=>{editProduct(id);setTimeout(()=>{try{$("pPhoto").click()}catch(e){}},350)};
@@ -915,5 +1010,5 @@ $("installBtn").onclick=async()=>{
  openSheet("📲 "+T[lang].installHelp,`<ol class="installsteps"><li>${T[lang].installAndroid}</li><li>${T[lang].installHuawei}</li><li>${T[lang].installIphone}</li></ol><p class="muted">${T[lang].installAfter}</p>`)};
 updateInstallBar();
 applyLang();initLocation();commUpdate();rememberedLogin();handleRecovery();
-if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js?v=17").catch(()=>{});
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js?v=19").catch(()=>{});
 </script><script src="chat.js?v=v9"></script><script src="push.js?v=1"></script></body></html>
