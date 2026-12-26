@@ -174,7 +174,7 @@ body.seller #installBar{background:linear-gradient(120deg,#067a6d,#0bb39b);borde
 <div id="ownerGate" class="panel" style="text-align:center"><div style="font-size:52px">🏪</div><h3 data-i="ownerlogin">Shop Owner Login</h3><p class="muted" data-i="ownernote">Separate login for shop owners. Customers do not need this.</p><button class="btn" onclick="openOwnerLogin()" data-i="ownerloginbtn">Login as Shop Owner</button></div>
 <div id="ownerDash" class="hidden">
 <div class="ownerbar" id="sellerDashTop"><span id="ownerTypeIcon" style="font-size:28px">🏪</span><div><b id="ownerShopName"></b><br><small id="ownerMeta"></small></div><button class="pill" onclick="ownerLogout()" data-i="logout">Logout</button></div>
-<div class="bizPanel" id="bizTypePanel"><h3 id="bizTypeTitle">What is your business?</h3><p class="muted" id="bizTypeNote">Choose Shop or Restaurant. You can change it anytime.</p><div class="bizChoice"><button type="button" id="bizShopBtn" onclick="setBusinessType('shop')">🏪 Shop<small>Products / سامان</small></button><button type="button" id="bizRestBtn" onclick="setBusinessType('restaurant')">🍔 Restaurant<small>Food menu / کھانا</small></button></div></div> <div class="sellerTabs" id="sellerTabs">
+<div class="panel" id="pushPanel" style="text-align:center"><b>🔔 Order ringing alerts</b><p class="muted">New order = ringing + vibration + notification. Tap enable once on this phone.</p><button class="btn" onclick="enableSellerPush()">🔔 Enable order ringing</button> <button class="btn alt" onclick="KhanPush.ring(6);KhanPush.notify('KHAN Seller 🔔','Test ringing','khan-test')">Test ring</button></div><div class="bizPanel" id="bizTypePanel"><h3 id="bizTypeTitle">What is your business?</h3><p class="muted" id="bizTypeNote">Choose Shop or Restaurant. You can change it anytime.</p><div class="bizChoice"><button type="button" id="bizShopBtn" onclick="setBusinessType('shop')">🏪 Shop<small>Products / سامان</small></button><button type="button" id="bizRestBtn" onclick="setBusinessType('restaurant')">🍔 Restaurant<small>Food menu / کھانا</small></button></div></div> <div class="sellerTabs" id="sellerTabs">
 <button class="on" data-stab="sellerDashTop" onclick="sellerGo('sellerDashTop',this)">🏠<br><span data-i="dashboard">Dashboard</span></button>
 <button data-stab="sellerAddSec" onclick="sellerGo('sellerAddSec',this)">➕<br><span id="tabAddLabel" data-i="addproduct">Add Product</span></button>
 <button data-stab="sellerMySec" onclick="sellerGo('sellerMySec',this)">🛍️<br><span id="tabMyLabel" data-i="myproducts">My Products</span></button>
@@ -199,7 +199,7 @@ body.seller #installBar{background:linear-gradient(120deg,#067a6d,#0bb39b);borde
 <div class="panel"><h3 data-i="pastOrders">Past Orders</h3><div id="shopPast" class="muted"></div></div>
 
 </div></section>
-<p class="muted" style="text-align:center">KHAN Seller Account v13 • Shopping Store KPK • <span id="netState"></span></p>
+<p class="muted" style="text-align:center">KHAN Seller Account v14 • Shopping Store KPK • <span id="netState"></span></p>
 </div>
 
 <nav><button class="on" id="navHome">🏠<br><span data-i="home">Home</span></button><button id="navCats">▦<br><span data-i="categories">Categories</span></button><button id="navCart" aria-label="Cart">🛍️<span class="n" id="cartN">0</span><small data-i="cart">Cart</small></button><button id="navOrders">📦<br><span data-i="orders">Orders</span></button><button id="navProfile">👤<br><span data-i="profile">Profile</span></button></nav>
@@ -834,7 +834,7 @@ async function fetchSellerOrders(){
  try{
   const r=await fetch(SUPABASE_URL+"/rest/v1/khan_orders?select=order_code,customer_name,phone,address,city,total,items,status,delivery_date,delivery_slot,cancel_reason,return_reason,refund_method,subtotal,app_fee,delivery_fee,seller_amount,rider_name,rider_phone,rider_status,created_at&order=created_at.desc&limit=200",{headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY}});
   if(!r.ok)return;const rows=await r.json();let changed=false;
-  const mine=rows.filter(row=>Array.isArray(row.items)&&row.items.some(x=>normName(x.shop)===normName(ownerSession.shop)));
+  const mine=rows.filter(row=>Array.isArray(row.items)&&row.items.some(x=>normName(x.shop)===normName(ownerSession.shop)));alertNewSellerOrders(mine);
   mine.forEach(row=>{
    const mapped={id:row.order_code,items:row.items,total:row.total,subtotal:row.subtotal,appFee:row.app_fee,deliveryFee:row.delivery_fee,sellerAmount:row.seller_amount,city:row.city||"Kohat",name:row.customer_name||"",phone:row.phone||"",address:row.address||"",statusCode:row.rider_status==="delivered"?"delivered":row.rider_status==="picked"?"onway":row.rider_status==="accepted"?"rider_accepted":(row.status||"received"),status:statusLabel(row.status||"received"),deliveryDate:row.delivery_date||datePlus(1,row.created_at),deliverySlot:row.delivery_slot||"afternoon",cancelReason:row.cancel_reason||"",returnReason:row.return_reason||"",refundMethod:row.refund_method||"",riderStatus:row.rider_status||null,riderName:row.rider_name||"",riderPhone:row.rider_phone||"",at:row.created_at,timeline:[{code:"received",at:row.created_at}]};
    const ex=orders.find(o=>o.id===row.order_code);
@@ -844,6 +844,12 @@ async function fetchSellerOrders(){
   if(changed){orders.sort((a,b)=>String(b.at||"").localeCompare(String(a.at||"")));saveOrders();renderShop()}
  }catch(e){}finally{_sellerFetchBusy=false}
 }
+window.enableSellerPush=async()=>{const r=await KhanPush.enable("seller");toast(r.msg)};
+let _seenSellerOrders=null;
+function alertNewSellerOrders(rows){const fresh=rows.filter(r=>r.status==="received");const ids=new Set(fresh.map(r=>r.order_code));
+ if(_seenSellerOrders===null){_seenSellerOrders=ids;return}
+ const nw=fresh.filter(r=>!_seenSellerOrders.has(r.order_code));_seenSellerOrders=ids;
+ if(nw.length&&window.KhanPush){KhanPush.ring(15);KhanPush.notify("KHAN Seller 🔔 NEW ORDER","Order "+nw[0].order_code+" — open Seller app","khan-"+nw[0].order_code);toast("🔔 NEW ORDER "+nw.map(r=>r.order_code).join(", "))}}
 window.fetchSellerOrders=fetchSellerOrders;
 setTimeout(fetchSellerOrders,600);setInterval(fetchSellerOrders,5000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)fetchSellerOrders()});
@@ -866,5 +872,5 @@ $("installBtn").onclick=async()=>{
  openSheet("📲 "+T[lang].installHelp,`<ol class="installsteps"><li>${T[lang].installAndroid}</li><li>${T[lang].installHuawei}</li><li>${T[lang].installIphone}</li></ol><p class="muted">${T[lang].installAfter}</p>`)};
 updateInstallBar();
 applyLang();initLocation();commUpdate();rememberedLogin();handleRecovery();
-if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js?v=13").catch(()=>{});
-</script><script src="chat.js?v=v9"></script></body></html>
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js?v=14").catch(()=>{});
+</script><script src="chat.js?v=v9"></script><script src="push.js?v=1"></script></body></html>
