@@ -183,7 +183,7 @@ body.seller #installBar{background:linear-gradient(120deg,#067a6d,#0bb39b);borde
 <div class="stats"><div class="stat"><b id="stProducts">0</b><span id="stProductsLabel" data-i="products">Products</span></div><div class="stat sales"><b id="stSales">Rs 0</b><span data-i="totalSales">Total Sales</span></div><div class="stat"><b id="stOrders">0</b><span data-i="currentOrders">Current Orders</span></div><div class="stat"><b id="stScheduled">0</b><span data-i="scheduledOrders">Scheduled Orders</span></div></div>
 <div class="panel" id="sellerMySec"><h3 id="mySecTitle" data-i="myproducts">My Products</h3><button class="btn" id="uploadPhotosBtn" onclick="repairPhotos(true)">📸 <span data-i="uploadPhotos">Upload photos to server</span></button><p class="muted" id="photoRepairStatus"></p><div id="myProducts"></div></div>
 <div class="panel" id="sellerAddSec"><h3 id="addSecTitle" data-i="addproduct">Add Product</h3>
-<div style="background:#e8f7ee;border:2px solid #16a34a;border-radius:16px;padding:12px;margin:4px 0 10px"><b style="font-size:17px">🔖 Add Product by Barcode / بار کوڈ سے پروڈکٹ شامل کریں</b><p class="muted" style="margin:4px 0 8px">Barcode scan karein ya number type karein — agar ye product pehle kisi dukaan ne add kiya hai to photo, naam, price aur category khud aa jayegi. Sirf stock check karke Publish dabayein.</p><button class="btn" type="button" onclick="startBarcodeScan()" style="width:100%">📷 Scan Barcode Now</button></div><label>Barcode / بار کوڈ — photo mein barcode ho to khud scan ho jayega 📷</label><div class="row"><input id="pBarcode" inputmode="numeric" autocomplete="off" placeholder="Scan or type barcode — e.g. 8964001234567"><button class="btn alt" type="button" id="scanBtn" onclick="startBarcodeScan()" style="flex:0 0 auto">📷 Scan</button></div><div id="barcodeBox" class="catalog"></div><div id="scanWrap" style="display:none;margin:8px 0"><video id="scanVideo" playsinline muted autoplay style="width:100%;min-height:220px;object-fit:cover;border-radius:16px;background:#000"></video><p id="scanStatus" class="muted" style="margin:6px 2px">📷 Scanning… barcode camera ke samne rakhein / بار کوڈ کیمرے کے سامنے رکھیں</p><button class="btn alt" type="button" onclick="stopBarcodeScan()">✕ Close camera / کیمرہ بند کریں</button></div>
+<div style="background:#e8f7ee;border:2px solid #16a34a;border-radius:16px;padding:12px;margin:4px 0 10px"><b style="font-size:17px">🔖 Add Product by Barcode / بار کوڈ سے پروڈکٹ شامل کریں</b><p class="muted" style="margin:4px 0 8px">Barcode scan karein ya number likhein — agar ye product pehle kisi dukaan ne add kiya hai to photo, naam, price aur category khud aa jayegi. Sirf stock check karke Publish dabayein.</p><label style="font-weight:700">Barcode number / بار کوڈ نمبر</label><input id="pBarcode" inputmode="numeric" autocomplete="off" placeholder="8964001234567" style="width:100%;font-size:20px;font-weight:700;letter-spacing:1px;padding:12px;border:2px solid #16a34a;border-radius:12px;background:#fff;color:#111"><button class="btn" type="button" onclick="startBarcodeScan()" style="width:100%;margin-top:8px">📷 Scan Barcode</button><div id="scanWrap" style="display:none;margin:8px 0"><video id="scanVideo" playsinline muted autoplay style="width:100%;min-height:220px;object-fit:cover;border-radius:16px;background:#000"></video><p id="scanStatus" class="muted" style="margin:6px 2px">📷 Scanning… barcode camera ke samne rakhein / بار کوڈ کیمرے کے سامنے رکھیں</p><button class="btn alt" type="button" onclick="stopBarcodeScan()">✕ Close camera / کیمرہ بند کریں</button></div><div id="barcodeBox" class="catalog"></div></div>
 <label data-i="pname">Product name</label><input id="pName" placeholder="Men Running Shoes" autocomplete="off"><div id="catalogBox" class="catalog"></div>
 <div class="row"><div><label data-i="price">Price (Rs)</label><input id="pPrice" type="number" inputmode="numeric" placeholder="3500"></div>
 <div><label data-i="stock">Stock</label><input id="pStock" type="number" inputmode="numeric" value="10"></div></div>
@@ -199,7 +199,7 @@ body.seller #installBar{background:linear-gradient(120deg,#067a6d,#0bb39b);borde
 <div class="panel"><h3 data-i="pastOrders">Past Orders</h3><div id="shopPast" class="muted"></div></div>
 
 </div></section>
-<p class="muted" style="text-align:center">KHAN Seller Account v15 • Shopping Store KPK • <span id="netState"></span></p>
+<p class="muted" style="text-align:center">KHAN Seller Account v16 • Shopping Store KPK • <span id="netState"></span></p>
 </div>
 
 <nav><button class="on" id="navHome">🏠<br><span data-i="home">Home</span></button><button id="navCats">▦<br><span data-i="categories">Categories</span></button><button id="navCart" aria-label="Cart">🛍️<span class="n" id="cartN">0</span><small data-i="cart">Cart</small></button><button id="navOrders">📦<br><span data-i="orders">Orders</span></button><button id="navProfile">👤<br><span data-i="profile">Profile</span></button></nav>
@@ -584,7 +584,7 @@ async function detectBarcodeInFile(file){
 window.detectBarcodeFromPhotos=async files=>{
  const box=$("barcodeBox");if(box)box.innerHTML='<p class="muted">🔎 Photo mein barcode check ho raha hai… / تصویر میں بار کوڈ دیکھ رہے ہیں…</p>';
  for(const f of files){const code=await detectBarcodeInFile(f);
-  if(code){if($("pBarcode"))$("pBarcode").value=code;toast("🔖 Barcode photo se mil gaya: "+code);await lookupBarcode(code);return code}}
+  if(code){if($("pBarcode")){$("pBarcode").value=code;$("pBarcode").scrollIntoView({behavior:"smooth",block:"center"})}toast("🔖 Barcode number: "+code);await lookupBarcode(code);return code}}
  if(box&&!normBarcode($("pBarcode")?.value))box.innerHTML='<p class="muted">📷 Photo mein barcode nahi mila — barcode saaf nazar aaye to khud scan ho jayega, ya upar Scan / number type kar dein.</p>';
  return "";
 };
@@ -605,7 +605,7 @@ async function openScanCamera(){
 window.startBarcodeScan=async(restart)=>{
  if(_scanWanted&&!restart){const w=$("scanWrap");if(w)w.scrollIntoView({behavior:"smooth",block:"center"});return}
  _scanWanted=true;if(!restart)_scanRestarts=0;
- const found=code=>{code=normBarcode(code);if(!_scanWanted||code.length<4)return;_scanWanted=false;if(navigator.vibrate)navigator.vibrate(120);stopBarcodeScan();$("pBarcode").value=code;toast("🔖 Barcode mil gaya: "+code);lookupBarcode(code)};
+ const found=code=>{code=normBarcode(code);if(!_scanWanted||code.length<4)return;_scanWanted=false;if(navigator.vibrate)navigator.vibrate(120);stopBarcodeScan();const bf=$("pBarcode");bf.value=code;bf.scrollIntoView({behavior:"smooth",block:"center"});bf.style.background="#fef9c3";setTimeout(()=>bf.style.background="#fff",1600);toast("🔖 Barcode number: "+code);lookupBarcode(code)};
  try{
   if(_zxingReader){try{_zxingReader.reset()}catch(e){}_zxingReader=null}
   if(_scanTimer)clearTimeout(_scanTimer);
@@ -662,7 +662,7 @@ window.addSameProduct=async i=>{if(!ownerSession)return openOwnerLogin();const g
 /* v20: seller photos upload to Supabase Storage so every phone sees them.
    v19 auto-repair failed on seller phone: it only ran once at page load, required
    exact shop-name match with the logged-in session, and ignored unmatched local
-   products. v20: manual Upload button + repair after login + loose matching
+   products. v20: Upload button + repair after login + loose matching
    (name, then shop/price) + anon-key retry if owner token is stale + verified patch. */
 function authTokens(){const t=[];const o=localStorage.getItem("khanOwnerToken");if(o)t.push(o);if(!t.includes(SUPABASE_KEY))t.push(SUPABASE_KEY);return t}
 async function shrinkPhoto(photo){
@@ -705,12 +705,12 @@ function localPhotoSources(){
  products.forEach(p=>{if(p.mine||p._localPhoto)add(p)});
  return [...out.values()]}
 let _repairRunning=false;
-window.repairPhotos=async(manual)=>{
+window.repairPhotos=async()=>{
  if(_repairRunning)return 0;_repairRunning=true;
- const status=m=>{const el=$("photoRepairStatus");if(el)el.textContent=m;if(manual)toast(m)};
+ const status=m=>{const el=$("photoRepairStatus");if(el)el.textContent=m;if()toast(m)};
  try{
   const sources=localPhotoSources();
-  if(!sources.length){if(manual)status(T[lang].photoNoneLocal);return 0}
+  if(!sources.length){if()status(T[lang].photoNoneLocal);return 0}
   status(T[lang].photoRepairing);
   let rows=[];
   try{const r=await fetch(SUPABASE_URL+"/rest/v1/khan_products?select=id,name,shop_name,price,photo_url&order=created_at.desc&limit=200",{headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY}});
