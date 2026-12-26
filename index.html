@@ -183,7 +183,7 @@ body.seller #installBar{background:linear-gradient(120deg,#067a6d,#0bb39b);borde
 <div class="stats"><div class="stat"><b id="stProducts">0</b><span id="stProductsLabel" data-i="products">Products</span></div><div class="stat sales"><b id="stSales">Rs 0</b><span data-i="totalSales">Total Sales</span></div><div class="stat"><b id="stOrders">0</b><span data-i="currentOrders">Current Orders</span></div><div class="stat"><b id="stScheduled">0</b><span data-i="scheduledOrders">Scheduled Orders</span></div></div>
 <div class="panel" id="sellerMySec"><h3 id="mySecTitle" data-i="myproducts">My Products</h3><button class="btn" id="uploadPhotosBtn" onclick="repairPhotos(true)">📸 <span data-i="uploadPhotos">Upload photos to server</span></button><p class="muted" id="photoRepairStatus"></p><div id="myProducts"></div></div>
 <div class="panel" id="sellerAddSec"><h3 id="addSecTitle" data-i="addproduct">Add Product</h3>
-<label>Barcode / بار کوڈ (optional) — photo mein barcode ho to khud scan ho jayega 📷</label><div class="row"><input id="pBarcode" inputmode="numeric" autocomplete="off" placeholder="Scan or type barcode — e.g. 8964001234567"><button class="btn alt" type="button" id="scanBtn" onclick="startBarcodeScan()" style="flex:0 0 auto">📷 Scan</button></div><div id="barcodeBox" class="catalog"></div><div id="scanWrap" style="display:none;margin:8px 0"><video id="scanVideo" playsinline muted style="width:100%;border-radius:16px;background:#000"></video><button class="btn alt" type="button" onclick="stopBarcodeScan()">✕ Close camera / کیمرہ بند کریں</button></div>
+<label>Barcode / بار کوڈ (optional) — photo mein barcode ho to khud scan ho jayega 📷</label><div class="row"><input id="pBarcode" inputmode="numeric" autocomplete="off" placeholder="Scan or type barcode — e.g. 8964001234567"><button class="btn alt" type="button" id="scanBtn" onclick="startBarcodeScan()" style="flex:0 0 auto">📷 Scan</button></div><div id="barcodeBox" class="catalog"></div><div id="scanWrap" style="display:none;margin:8px 0"><video id="scanVideo" playsinline muted autoplay style="width:100%;min-height:220px;object-fit:cover;border-radius:16px;background:#000"></video><p id="scanStatus" class="muted" style="margin:6px 2px">📷 Scanning… barcode camera ke samne rakhein / بار کوڈ کیمرے کے سامنے رکھیں</p><button class="btn alt" type="button" onclick="stopBarcodeScan()">✕ Close camera / کیمرہ بند کریں</button></div>
 <label data-i="pname">Product name</label><input id="pName" placeholder="Men Running Shoes" autocomplete="off"><div id="catalogBox" class="catalog"></div>
 <div class="row"><div><label data-i="price">Price (Rs)</label><input id="pPrice" type="number" inputmode="numeric" placeholder="3500"></div>
 <div><label data-i="stock">Stock</label><input id="pStock" type="number" inputmode="numeric" value="10"></div></div>
@@ -199,7 +199,7 @@ body.seller #installBar{background:linear-gradient(120deg,#067a6d,#0bb39b);borde
 <div class="panel"><h3 data-i="pastOrders">Past Orders</h3><div id="shopPast" class="muted"></div></div>
 
 </div></section>
-<p class="muted" style="text-align:center">KHAN Seller Account v14 • Shopping Store KPK • <span id="netState"></span></p>
+<p class="muted" style="text-align:center">KHAN Seller Account v15 • Shopping Store KPK • <span id="netState"></span></p>
 </div>
 
 <nav><button class="on" id="navHome">🏠<br><span data-i="home">Home</span></button><button id="navCats">▦<br><span data-i="categories">Categories</span></button><button id="navCart" aria-label="Cart">🛍️<span class="n" id="cartN">0</span><small data-i="cart">Cart</small></button><button id="navOrders">📦<br><span data-i="orders">Orders</span></button><button id="navProfile">👤<br><span data-i="profile">Profile</span></button></nav>
@@ -588,17 +588,51 @@ window.detectBarcodeFromPhotos=async files=>{
  if(box&&!normBarcode($("pBarcode")?.value))box.innerHTML='<p class="muted">📷 Photo mein barcode nahi mila — barcode saaf nazar aaye to khud scan ho jayega, ya upar Scan / number type kar dein.</p>';
  return "";
 };
-let _scanStream=null,_scanTimer=null;
-window.stopBarcodeScan=()=>{if(_zxingReader){try{_zxingReader.reset()}catch(e){}_zxingReader=null}if(_scanTimer)clearInterval(_scanTimer);_scanTimer=null;if(_scanStream){_scanStream.getTracks().forEach(t=>t.stop());_scanStream=null}const w=$("scanWrap");if(w)w.style.display="none"};
-window.startBarcodeScan=async()=>{
- try{_scanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}});
-  const v=$("scanVideo");v.srcObject=_scanStream;$("scanWrap").style.display="block";await v.play();
-  const found=code=>{code=normBarcode(code);if(!code)return;stopBarcodeScan();$("pBarcode").value=code;lookupBarcode(code)};
-  if("BarcodeDetector" in window){const det=new BarcodeDetector({formats:["ean_13","ean_8","upc_a","upc_e","code_128","code_39","itf","qr_code"]});
-   _scanTimer=setInterval(async()=>{try{const codes=await det.detect(v);if(codes&&codes.length)found(codes[0].rawValue)}catch(e){}},350);return}
-  const ZX=await loadZXing();_zxingReader=new ZX.BrowserMultiFormatReader();
-  _zxingReader.decodeFromVideoElementContinuously(v,r=>{if(r)found(r.getText())});
- }catch(e){toast("📷 Camera permission dein, ya barcode type kar dein")}};
+let _scanStream=null,_scanTimer=null,_scanWanted=false,_scanRestarts=0,_scanBusy=false;
+function scanStatus(t){const s=$("scanStatus");if(s)s.textContent=t}
+window.stopBarcodeScan=()=>{_scanWanted=false;_scanBusy=false;if(_zxingReader){try{_zxingReader.reset()}catch(e){}_zxingReader=null}if(_scanTimer)clearTimeout(_scanTimer);_scanTimer=null;if(_scanStream){_scanStream.getTracks().forEach(t=>{t.onended=null;try{t.stop()}catch(e){}});_scanStream=null}const v=$("scanVideo");if(v){try{v.pause()}catch(e){}v.srcObject=null}const w=$("scanWrap");if(w)w.style.display="none"};
+async function openScanCamera(){
+ let stream;
+ try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:1280},height:{ideal:720}},audio:false})}
+ catch(e){stream=await navigator.mediaDevices.getUserMedia({video:true,audio:false})}
+ _scanStream=stream;
+ const v=$("scanVideo");v.muted=true;v.setAttribute("playsinline","");v.srcObject=stream;$("scanWrap").style.display="block";
+ stream.getVideoTracks().forEach(t=>{t.onended=()=>{if(_scanWanted&&_scanRestarts<3){_scanRestarts++;scanStatus("📷 Camera dobara khul raha hai… / کیمرہ دوبارہ کھل رہا ہے…");setTimeout(()=>{if(_scanWanted)startBarcodeScan(true)},600)}else if(_scanWanted){scanStatus("📷 Camera band ho gaya — Scan dobara dabayein ya barcode type kar dein");_scanWanted=false}}});
+ await new Promise(r=>{if(v.readyState>=1)r();else{v.onloadedmetadata=()=>r();setTimeout(r,2500)}});
+ try{await v.play()}catch(e){await new Promise(r=>setTimeout(r,300));await v.play()}
+ return v;
+}
+window.startBarcodeScan=async(restart)=>{
+ if(_scanWanted&&!restart){const w=$("scanWrap");if(w)w.scrollIntoView({behavior:"smooth",block:"center"});return}
+ _scanWanted=true;if(!restart)_scanRestarts=0;
+ const found=code=>{code=normBarcode(code);if(!_scanWanted||code.length<4)return;_scanWanted=false;if(navigator.vibrate)navigator.vibrate(120);stopBarcodeScan();$("pBarcode").value=code;toast("🔖 Barcode mil gaya: "+code);lookupBarcode(code)};
+ try{
+  if(_zxingReader){try{_zxingReader.reset()}catch(e){}_zxingReader=null}
+  if(_scanTimer)clearTimeout(_scanTimer);
+  if(_scanStream){_scanStream.getTracks().forEach(t=>{t.onended=null;try{t.stop()}catch(e){}});_scanStream=null}
+  scanStatus("📷 Camera khul raha hai…");
+  const v=await openScanCamera();
+  if(!_scanWanted){stopBarcodeScan();return}
+  scanStatus("📷 Scanning… barcode camera ke samne rakhein / بار کوڈ کیمرے کے سامنے رکھیں");
+  /* Keep-alive: if the browser pauses the preview, resume it instead of dying. */
+  const keepAlive=()=>{if(!_scanWanted)return;if(v.paused&&_scanStream&&_scanStream.active)v.play().catch(()=>{});_scanTimer=setTimeout(keepAlive,1500)};
+  let detector=null;
+  if("BarcodeDetector" in window){try{let fm=["ean_13","ean_8","upc_a","upc_e","code_128","code_39","itf","qr_code"];try{const sup=await BarcodeDetector.getSupportedFormats();fm=fm.filter(f=>sup.includes(f))}catch(e){}if(fm.length)detector=new BarcodeDetector({formats:fm})}catch(e){detector=null}}
+  if(detector){
+   let errors=0;
+   const loop=async()=>{if(!_scanWanted)return;
+    if(v.readyState>=2&&!_scanBusy){_scanBusy=true;try{const codes=await detector.detect(v);errors=0;if(codes&&codes.length){_scanBusy=false;found(codes[0].rawValue);return}}catch(e){errors++}_scanBusy=false;
+     if(errors>=8){scanStatus("📷 Dusra scanner try ho raha hai…");try{const ZX=await loadZXing();if(!_scanWanted)return;_zxingReader=new ZX.BrowserMultiFormatReader();_zxingReader.decodeFromVideoElementContinuously(v,(r,err)=>{if(r)found(r.getText())});keepAlive();return}catch(e){errors=0}}}
+    if(_scanWanted)_scanTimer=setTimeout(loop,300)};
+   loop();return;
+  }
+  const ZX=await loadZXing();if(!_scanWanted)return;
+  _zxingReader=new ZX.BrowserMultiFormatReader();
+  _zxingReader.decodeFromVideoElementContinuously(v,(r,err)=>{if(r)found(r.getText())});
+  keepAlive();
+ }catch(e){_scanWanted=false;stopBarcodeScan();toast("📷 Camera permission dein, ya barcode type kar dein");const b=$("pBarcode");if(b)b.focus()}
+};
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&_scanWanted){const v=$("scanVideo");if(v&&v.paused)v.play().catch(()=>{});if(!_scanStream||!_scanStream.active)startBarcodeScan(true)}});
 document.addEventListener("DOMContentLoaded",()=>{const b=$("pBarcode");if(b){let t;b.addEventListener("input",()=>{clearTimeout(t);t=setTimeout(()=>lookupBarcode(b.value),500)});b.addEventListener("change",()=>lookupBarcode(b.value))}});
 
 /* v12 shared catalog + nearest-shop routing */
@@ -872,5 +906,5 @@ $("installBtn").onclick=async()=>{
  openSheet("📲 "+T[lang].installHelp,`<ol class="installsteps"><li>${T[lang].installAndroid}</li><li>${T[lang].installHuawei}</li><li>${T[lang].installIphone}</li></ol><p class="muted">${T[lang].installAfter}</p>`)};
 updateInstallBar();
 applyLang();initLocation();commUpdate();rememberedLogin();handleRecovery();
-if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js?v=14").catch(()=>{});
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js?v=15").catch(()=>{});
 </script><script src="chat.js?v=v9"></script><script src="push.js?v=1"></script></body></html>
