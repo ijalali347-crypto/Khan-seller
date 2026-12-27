@@ -1,4 +1,4 @@
-const C="khan-seller-v26";self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(c=>Promise.allSettled(["./","./index.html","./push.js","./chat.js","./terms.html","./manifest.json","./icon.svg","./photos-v13.js","./food-photos.js"].map(u=>c.add(u)))).then(()=>self.skipWaiting()))});
+const C="khan-seller-v27";self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(c=>Promise.allSettled(["./","./index.html","./push.js","./chat.js","./terms.html","./manifest.json","https://khzqerdrhzdrkhdxfaxn.supabase.co/storage/v1/object/public/khan-products/khan-icons-v2/seller-192.png","./photos-v13.js","./food-photos.js"].map(u=>c.add(u)))).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C&&!/imgly|onnx|model/i.test(x)).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener("fetch",e=>{if(e.request.method!=="GET")return;e.respondWith(fetch(e.request).then(r=>{if(r.ok){const cp=r.clone();caches.open(C).then(c=>c.put(e.request,cp))}return r}).catch(()=>caches.match(e.request,{ignoreSearch:true})))});
 
